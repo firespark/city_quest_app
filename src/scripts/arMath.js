@@ -3,7 +3,6 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
 const dot = (a, b) => a.reduce((sum, value, index) => sum + value * b[index], 0)
 
 export const normalizeDirection = (degrees) => ((degrees % 360) + 360) % 360
-export const isArEnabled = (value) => value === true || value === 1 || value === '1'
 
 // Android DeviceMotion: R = Rz(alpha) * Rx(beta) * Ry(gamma).
 // World axes: east, magnetic north, up. Rear camera looks along device -Z.

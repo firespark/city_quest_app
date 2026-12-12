@@ -6,7 +6,10 @@ import {
     SET_TOKEN,
     QUEST_CLEANUP,
     SET_COUNTRY_ID,
-    SET_COUNTRIES
+    SET_COUNTRIES,
+    AUTH_SCREEN,
+    PASSWORDRESET_SCREEN,
+    PROFILE_SCREEN
 } from './types'
 
 export const mainReducer = (state, action) => {
@@ -19,9 +22,11 @@ export const mainReducer = (state, action) => {
 
             if (lastScreen == action.screen) return state
 
-            if (lastScreen === 'AUTH_SCREEN' && action.screen === 'PROFILE_SCREEN') {
-                previousScreens.pop()
-                if (previousScreens[previousScreens.length - 1] !== 'PROFILE_SCREEN') previousScreens.push('PROFILE_SCREEN')
+            if (action.screen === PROFILE_SCREEN && [AUTH_SCREEN, PASSWORDRESET_SCREEN].includes(lastScreen)) {
+                while ([AUTH_SCREEN, PASSWORDRESET_SCREEN].includes(previousScreens.at(-1))) {
+                    previousScreens.pop()
+                }
+                if (previousScreens.at(-1) !== PROFILE_SCREEN) previousScreens.push(PROFILE_SCREEN)
 
                 return {
                     ...state,

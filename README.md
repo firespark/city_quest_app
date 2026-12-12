@@ -27,13 +27,13 @@ Android version only.
 
 ## Ветки и покупки
 
-`master` повторяет `google-play`: Google Billing (квест, три подсказки, три пропуска). `rus` использует RuStore Pay и не показывает Instagram/Facebook. Общие экраны, исправления, Google/VK/Яндекс и изображения синхронизированы. SDK Expo в русской версии остаётся 52, в Google-версии — 54.
+`master` — версия для Google Play на Expo SDK 54. Платные квесты открываются после покупки на сайте. `rus` — версия для RuStore на Expo SDK 52, где квесты, подсказки и пропуски можно приобрести в приложении.
 
 Сайт и приложение используют одинаковые официальные PNG Google, VK и Яндекса в `assets/img`. Кнопки входа сохранены; для VK и Яндекса добавлены изображения.
 
 ## Настройка входа и оплаты
 
-Скопируй `.env.example` в `.env`, сохранив действующие значения. `EXPO_PUBLIC_API_URL` указывает на API Laravel. `EXPO_PUBLIC_WEBCLIENT_ID` — Google OAuth Web Client ID; `EXPO_PUBLIC_VK_CLIENT_ID` и `EXPO_PUBLIC_YANDEX_CLIENT_ID` — ID нативных Android-приложений. Их значения должны совпадать с `GOOGLE_WEB_CLIENT_ID`, `VK_CLIENT_ID`, `YANDEX_CLIENT_ID` в Laravel; серверный `AZP_KEY` для Android Google сохрани. `VK_CLIENT_SECRET` используется только нативной сборкой и не имеет префикса EXPO_PUBLIC_. OAuth IDs публичны; секрет VK по требованиям SDK попадает в Android manifest, поэтому APK не является хранилищем серверных секретов.
+Создай `.env` по шаблону `.env.example`, если файла ещё нет. В существующий `.env` добавляй недостающие строки по одной. Для старых профилей EAS поддерживаются имена `VK_CLIENT_ID` и `YANDEX_CLIENT_ID`. `EXPO_PUBLIC_API_URL` указывает на API Laravel. `EXPO_PUBLIC_WEBCLIENT_ID` — Google OAuth Web Client ID; `EXPO_PUBLIC_VK_CLIENT_ID` и `EXPO_PUBLIC_YANDEX_CLIENT_ID` — ID нативных Android-приложений. Их значения должны совпадать с `GOOGLE_WEB_CLIENT_ID`, `VK_CLIENT_ID`, `YANDEX_CLIENT_ID` в Laravel; серверный `AZP_KEY` для Android Google сохрани. `VK_CLIENT_SECRET` используется только нативной сборкой и не имеет префикса EXPO_PUBLIC_. OAuth IDs публичны; секрет VK по требованиям SDK попадает в Android manifest, поэтому APK не является хранилищем серверных секретов.
 
 Ключи VK/Яндекса пока не найдены в локальной конфигурации: кнопки без ID отключены. Зарегистрируй Android package `com.gagara.quest`, SHA-отпечатки подписей и redirect URI, требуемые кабинетами провайдеров. После изменения нативных параметров пересобери Android-приложение; Expo Go не содержит эти нативные SDK. Значения для EAS сборки также добавь в окружение EAS. `app.config.js` читает настройки из окружения; `SocialAuth.js` переносит нативные параметры в генерируемые Gradle properties. Секретные значения не коммить.
 

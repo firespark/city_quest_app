@@ -1,52 +1,31 @@
-import { useCallback, useState } from "react";
-import { Image, View } from "react-native";
+import { useState } from 'react'
+import { Image } from 'react-native'
+import { RemoteImage } from './RemoteImage'
+import { mainStyle } from '../../styles/mainStyle'
 
-import { gameStyle } from '../../styles/gameStyle'
+const FullWidthRemoteImage = ({ source, ratio, style }) => {
+    const [aspectRatio, setAspectRatio] = useState(4 / 3)
 
-import { Loader } from "./Loader";
+    return (
+        <RemoteImage
+            source={source}
+            style={[style, mainStyle.fullWidthImage, { aspectRatio: ratio ? 1 / ratio : aspectRatio }]}
+            resizeMode="contain"
+            onLoad={({ nativeEvent }) => {
+                const { width, height } = nativeEvent.source ?? {}
+                if (width > 0 && height > 0) setAspectRatio(width / height)
+            }}
+        />
+    )
+}
 
-export default function FullWidthImage(props) {
-  const [width, setWidth] = useState(0);
-  const [height, setHeight] = useState(0);
-  
-  const [isLoading, setIsLoading] = useState(true);
+export default function FullWidthImage({ source, ratio, style }) {
+    if (typeof source === 'number') {
+        const asset = Image.resolveAssetSource(source)
+        const aspectRatio = ratio ? 1 / ratio : asset.width / asset.height
 
-  const onLayout = useCallback((event) => {
-    const containerWidth = event.nativeEvent.layout.width;
-
-    if (props.ratio) {
-      setWidth(containerWidth);
-      setHeight(containerWidth * props.ratio);
-    } else if (typeof props.source === "number") {
-      const source = Image.resolveAssetSource(props.source);
-
-      setWidth(containerWidth);
-      setHeight((containerWidth * source.height) / source.width);
-    } else if (typeof props.source === "object") {
-      Image.getSize(props.source.uri, (w, h) => {
-        setWidth(containerWidth);
-        setHeight((containerWidth * h) / w);
-      }, () => {
-         setIsLoading(false);
-      });
+        return <Image source={source} resizeMode="contain" style={[style, mainStyle.fullWidthImage, { aspectRatio }]} />
     }
-  }, [props.ratio, props.source]);
 
-  return (
-
-    <View onLayout={onLayout}>
-
-      {isLoading && (
-        <View style={gameStyle.fullWidthImageLoader}>
-          <Loader />
-        </View>
-      )}
-
-      <Image
-        source={props.source}
-        style={{ width, height }} 
-        onLoadEnd={() => setIsLoading(false)}
-      />
-    </View>
-  );
+    return <FullWidthRemoteImage key={source.uri} source={source} ratio={ratio} style={style} />
 }

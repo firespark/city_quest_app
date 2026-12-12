@@ -29,11 +29,6 @@ const pose = (heading, elevation = 0) => math.getCameraPose(math.rotationToQuate
     alpha: -radians(heading), beta: radians(90 + elevation), gamma: 0,
 }))
 
-test('AR flag accepts only enabled API values', () => {
-    for (const value of [true, 1, '1']) assert.equal(math.isArEnabled(value), true)
-    for (const value of [false, 0, '0', 'false', null, undefined]) assert.equal(math.isArEnabled(value), false)
-})
-
 test('rear camera faces the expected compass direction, including north seam', () => {
     for (const heading of [0, 45, 90, 180, 270, 359]) {
         close(pose(heading).heading, heading)
@@ -262,8 +257,9 @@ const cameraHarness = (canAskAgain = true) => {
             }
         },
     }
-    const { ARPrototypeScreen } = load('src/screens/ARPrototypeScreen.js', {
-        react,
+    const searchMocks = {
+        react: { ...react, useContext: () => ({ options: defaultLocationOptions }) },
+        '../../../context/QuestLocationContext': { QuestLocationContext: {} },
         'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
         'react-native': {
             ActivityIndicator: 'ActivityIndicator', AppState: appState, Linking: {
@@ -274,21 +270,37 @@ const cameraHarness = (canAskAgain = true) => {
         },
         'expo-camera': { CameraView: 'Camera', useCameraPermissions: () => [permission, requestPermission, getPermission] },
         'expo-location': { requestForegroundPermissionsAsync: async () => { locationRequests++ } },
+        '../../../hooks/useArLocation': { useArLocation: (_, active) => ({ status: active ? gpsStatus : 'inactive', distance: 0, accuracy: 3, canAskAgain: gpsCanAskAgain }) },
+        '../../../hooks/useArOrientation': { useArOrientation: value => { enabled = value; return { pose: value ? currentPose : null, error: '' } } },
+        '../../../scripts/arMath': math,
+        '../../../scripts/arLocation': locationMath,
+        '../../../styles/arStyle': { arStyle: { message: { color: 'white' } } },
+        '../../../styles/mainStyle': { mainStyle: {} },
+    }
+    for (const name of ['ARSearchStatus', 'ARCameraPreview', 'ARSearchAction']) {
+        searchMocks['./' + name] = load('src/components/game/ar/' + name + '.js', searchMocks)
+    }
+    const { ARScreen } = load('src/screens/ARScreen.js', {
+        'react/jsx-runtime': searchMocks['react/jsx-runtime'],
+        'react-native': searchMocks['react-native'],
+        '../components/game/ar/ARSearch': load('src/components/game/ar/ARSearch.js', searchMocks),
         '../../assets/img/back.png': 1,
-        '../hooks/useArLocation': { useArLocation: (_, active) => ({ status: active ? gpsStatus : 'inactive', distance: 0, accuracy: 3, canAskAgain: gpsCanAskAgain }) },
-        '../hooks/useArOrientation': { useArOrientation: value => { enabled = value; return { pose: value ? currentPose : null, error: '' } } },
-        '../scripts/arMath': math,
-        '../scripts/arLocation': locationMath,
         '../styles/arStyle': { arStyle: {} },
         '../styles/mainStyle': { mainStyle: {} },
     })
     const screenProps = { point: AR_POINT_FIXTURE, onClose: () => { closed++ } }
-    const Screen = ARPrototypeScreen(screenProps).props.children[1].type
+    const Screen = ARScreen(screenProps).props.children[1].type
+    const renderParts = node => {
+        if (Array.isArray(node)) return node.map(renderParts)
+        if (!node || typeof node !== 'object') return node
+        if (typeof node.type === 'function') return renderParts(node.type(node.props))
+        return { ...node, props: { ...node.props, children: renderParts(node.props?.children) } }
+    }
     return {
         render: () => {
             cursor = 0
             pending = []
-            const tree = Screen(screenProps)
+            const tree = renderParts(Screen(screenProps))
             pending.forEach(effect => effect())
             return tree
         },
@@ -634,27 +646,32 @@ test('finding the server inscription offers manual answer entry and does not sub
 const jsx = (type, props, key) => ({ type, props, key })
 const jsxRuntime = { jsx, jsxs: jsx, Fragment: 'Fragment' }
 const styles = { mainStyle: {}, gameStyle: {}, arStyle: {} }
-const native = { View: 'View', Text: 'Text', Image: 'Image', TouchableOpacity: 'Button' }
-const { Task2 } = load('src/components/game/Task2.js', {
+const defaultLocationOptions = { showMap: true, showAddress: true }
+const mapLinks = []
+const native = { View: 'View', Text: 'Text', Image: 'Image', TouchableOpacity: 'Button',
+    Linking: { openURL: url => { mapLinks.push(url) } } }
+const { ArInscriptionTask: Task2 } = load('src/components/game/ar/ArInscriptionTask.js', {
+    react: { useContext: () => ({ options: defaultLocationOptions }) },
+    '../../../context/QuestLocationContext': { QuestLocationContext: {} },
     'react/jsx-runtime': jsxRuntime, 'react-native': native,
-    '../../styles/mainStyle': styles, '../../styles/gameStyle': styles, '../../styles/arStyle': styles,
-    '../../scripts/arMath': math,
-    './TaskTemplate': { TaskTemplate: 'TaskTemplate' }, './TaskAnswerForm': { TaskAnswerForm: 'AnswerForm' },
+    '../../../styles/mainStyle': styles, '../../../styles/gameStyle': styles, '../../../styles/arStyle': styles,
+    '../../../scripts/arMath': math,
+    '../tasks/TaskTemplate': { TaskTemplate: 'TaskTemplate' }, '../tasks/TaskAnswerForm': { TaskAnswerForm: 'AnswerForm' },
 })
 
-test('only AR quests replace question two; answer form and its callbacks are unchanged', () => {
+test('AR inscription component preserves the answer form, custom instruction and camera callbacks', () => {
     const point = { ...AR_POINT_FIXTURE, text: 'server-secret-word' }
-    const game = { ar: true, ar_point: point, inputs2: 1, task2: { tasks: [{ text: 'original question' }], question: 'original question' } }
+    const game = { ar_point: point, inputs2: 1, task2: { tasks: [{ text: 'original question' }], question: 'original question' } }
     let modal = null
     const setGame = () => {}
     const setModal = value => { modal = value }
     const tree = Task2({ game, setGame, setModal })
-    assert.ok(containsText(tree, 'Найди надпись'))
-    assert.ok(containsText(tree, 'Подойди к достопримечательности и найди скрытую надпись через камеру. Это ответ на второй вопрос - запомни его и введи ниже.'))
+    assert.ok(containsText(tree, 'Найди Ответ'))
+    assert.ok(containsText(tree, 'Подойди к достопримечательности и найди скрытую надпись с помощью камеры.'))
     const customInstruction = 'Посмотри на надпись через камеру рядом с башней.'
     const custom = Task2({ game: { ...game, ar_point: { ...point, instruction: customInstruction } }, setGame, setModal })
     assert.ok(containsText(custom, customInstruction))
-    assert.equal(containsText(custom, 'Подойди к достопримечательности и найди скрытую надпись через камеру. Это ответ на второй вопрос - запомни его и введи ниже.'), false)
+    assert.equal(containsText(custom, 'Подойди к достопримечательности и найди скрытую надпись с помощью камеры.'), false)
     assert.equal(containsText(tree, point.text), false)
     assert.equal(containsText(tree, 'original question'), false)
     assert.equal(findElement(tree, node => node.type === 'TaskTemplate'), null)
@@ -663,22 +680,59 @@ test('only AR quests replace question two; answer form and its callbacks are unc
     assert.equal(form.props.answerNumber, 2)
     assert.equal(form.props.setGame, setGame)
     assert.equal(form.props.setModal, setModal)
+    mapLinks.length = 0
+    const mapLink = findElement(tree, node => node.props?.accessibilityRole === 'link')
+    mapLink.props.onPress()
+    const url = new URL(mapLinks[0])
+    assert.equal(url.origin, 'https://www.google.com')
+    assert.equal(url.pathname, '/maps/search/')
+    assert.equal(url.searchParams.get('api'), '1')
+    assert.equal(url.searchParams.get('query'), `${point.latitude},${point.longitude}`)
     findElement(tree, node => node.type === 'Button').props.onPress()
     assert.equal(modal, 'ar')
-    for (const flag of [false, 0, '0', undefined]) {
-        const normal = Task2({ game: { ...game, ar: flag }, setGame, setModal })
-        assert.ok(containsText(normal, 'Ответь на вопрос'))
-        assert.ok(containsText(normal, 'original question'))
-        assert.ok(findElement(normal, node => node.type === 'TaskTemplate'))
-        assert.equal(findElement(normal, node => node.type === 'Button'), null)
-    }
-    const unconfigured = Task2({ game: { ...game, ar_point: null }, setGame, setModal })
-    assert.equal(findElement(unconfigured, node => node.type === 'Button'), null)
-    assert.ok(findElement(unconfigured, node => node.type === 'AnswerForm'))
 })
 
-test('closing AR returns to the same game without reloading or clearing the typed answer', async () => {
-    const game = { ar: true, ar_point: AR_POINT_FIXTURE, status: 1, step: 1 }
+test('hiding the map keeps AR instructions and camera access without revealing coordinates', () => {
+    const mocks = {
+        react: { useContext: () => ({ options: { showMap: false, showAddress: true } }) },
+        'react/jsx-runtime': jsxRuntime, 'react-native': native,
+        '../../../context/QuestLocationContext': { QuestLocationContext: {} },
+        '../../../styles/mainStyle': styles, '../../../styles/arStyle': styles,
+        '../tasks/TaskAnswerForm': { TaskAnswerForm: 'AnswerForm' },
+    }
+    const { ArInscriptionTask } = load('src/components/game/ar/ArInscriptionTask.js', mocks)
+    const { ARSearchAction } = load('src/components/game/ar/ARSearchAction.js', mocks)
+    const point = { ...AR_POINT_FIXTURE, instruction: 'Ищи надпись рядом с башней.' }
+    let modal
+    const task = ArInscriptionTask({ game: { ar_point: point }, setModal: value => { modal = value } })
+    assert.ok(containsText(task, point.instruction))
+    assert.equal(findElement(task, node => node.props?.accessibilityRole === 'link'), null)
+    findElement(task, node => node.type === 'Button').props.onPress()
+    assert.equal(modal, 'ar')
+    const search = ARSearchAction({ point, found: false, label: 'Начать поиск' })
+    assert.equal(containsText(search, 'Координаты поиска:'), false)
+    assert.ok(containsText(search, 'Начать поиск'))
+})
+
+test('quest options restore independently for each quest with both visible by default', async () => {
+    const storage = new Map()
+    const { loadQuestLocationOptions, saveQuestLocationOptions } = load('src/context/QuestLocationContext.js', {
+        react: { createContext: value => value },
+        '@react-native-async-storage/async-storage': {
+            getItem: async key => storage.get(key) ?? null,
+            setItem: async (key, value) => storage.set(key, value),
+        },
+    })
+    await saveQuestLocationOptions(12, { showMap: false, showAddress: true })
+    await saveQuestLocationOptions(18, { showMap: true, showAddress: false })
+    assert.deepEqual(await loadQuestLocationOptions(12), { showMap: false, showAddress: true })
+    assert.deepEqual(await loadQuestLocationOptions(18), { showMap: true, showAddress: false })
+    assert.deepEqual(await loadQuestLocationOptions(17), defaultLocationOptions)
+})
+
+test('closing AR or enlarged task images returns to the parent without reloading the game', async () => {
+    const game = { ar_point: AR_POINT_FIXTURE, status: 1, step: 1, format_id: 1 }
+    const savedOptions = { showMap: false, showAddress: true }
     const slots = [], effects = []
     let cursor = 0, pending = [], back, requests = 0, answerResets = 0
     const react = {
@@ -707,8 +761,12 @@ test('closing AR returns to the same game without reloading or clearing the type
         '../components/common/Error': { Error: 'Error' },
         '../components/common/ConnectionError': { ConnectionError: 'ConnectionError' },
         '../context/mainContext': { MainContext: {} },
+        '../context/QuestLocationContext': {
+            QuestLocationContext: { Provider: 'LocationOptions' }, defaultQuestLocationOptions: defaultLocationOptions,
+            loadQuestLocationOptions: async () => savedOptions,
+        },
         '../scripts/http': { Http: { get: async () => { requests++; return { success: 1, data: game } } } },
-        './ARPrototypeScreen': { ARPrototypeScreen: 'AR' },
+        './ARScreen': { ARScreen: 'AR' },
     })
     const render = () => {
         cursor = 0; pending = []
@@ -719,6 +777,7 @@ test('closing AR returns to the same game without reloading or clearing the type
     render()
     await flush()
     let tree = render()
+    assert.equal(findElement(tree, node => node.type === 'LocationOptions').props.value.options, savedOptions)
     findElement(tree, node => node.type === 'Game').props.setModal('ar')
     tree = render()
     assert.equal(findElement(tree, node => node.type === 'AR').props.point, AR_POINT_FIXTURE)
@@ -735,6 +794,23 @@ test('closing AR returns to the same game without reloading or clearing the type
     assert.equal(back(), true)
     tree = render()
     assert.equal(findElement(tree, node => node.type === 'Game').props.game, game)
+
+    for (const [taskNumber, closeType] of [[1, 'screen'], [2, 'system']]) {
+        const play = findElement(tree, node => node.type === 'Game')
+        play.props.setGame({ ...game, return_to_task: String(taskNumber) })
+        play.props.setModal('full_task')
+        const enlarged = render()
+        if (closeType === 'screen') {
+            findElement(enlarged, node => node.type === 'Modal').props.onClose()
+        } else {
+            findElement(enlarged, node => node.type === 'NativeModal').props.onRequestClose()
+        }
+        tree = render()
+        assert.equal(findElement(tree, node => node.type === 'Modal').props.modal, `task${taskNumber}`)
+        findElement(tree, node => node.type === 'NativeModal').props.onRequestClose()
+        tree = render()
+        assert.equal(findElement(tree, node => node.type === 'NativeModal').props.visible, false)
+    }
     assert.equal(requests, 1)
     assert.equal(answerResets, 0)
     effects.forEach(effect => effect.cleanup?.())
@@ -847,8 +923,8 @@ const gameMocks = {
     '../../../scripts/questOptions': { optionEnabled: value => value !== false && value !== 0 && value !== '0' },
     '../BackQuest': { BackQuest: 'BackQuest' },
     '../Skips': { Skips: 'Skips' },
-    '../Hints': { Hints: 'Hints' },
-    './FinishTemplate': { FinishTemplate: 'Finish' },
+    '../hints/Hints': { Hints: 'Hints' },
+    '../finish/FinishTemplate': { FinishTemplate: 'Finish' },
     './TourTemplate': { TourTemplate: 'Tour' },
     './GameFormatTemplate': { GameFormatTemplate: 'FormatSelection' },
     './PlayTemplate': { PlayTemplate: 'Play' },
@@ -883,6 +959,13 @@ test('the last sight stays visible until the next request returns the finish que
         const sight = findElement(last, node => node.type === (format_id === 1 ? 'Play' : 'Tour'))
         assert.equal(sight.props.nextGame, nextGame)
         const pending = GameTemplate({ setGame, game: { ...game, finish_question } })
+        if (format_id === 2) {
+            assert.ok(findElement(pending, node => node.type === 'Tour'))
+            assert.equal(findElement(pending, node => node.type === 'Finish'), null)
+            const finished = GameTemplate({ setGame, game: { ...game, finish: true } })
+            assert.ok(findElement(finished, node => node.type === 'Finish'))
+            continue
+        }
         const finish = findElement(pending, node => node.type === 'Finish')
         assert.equal(finish.props.setGame, setGame)
         assert.equal(finish.props.game.finish_question, finish_question)
@@ -890,54 +973,49 @@ test('the last sight stays visible until the next request returns the finish que
     }
 })
 
-test('completion after the final question shows the result and actions without repeating the sight', () => {
-    const { FinishTemplate } = load('src/components/game/template/FinishTemplate.js', {
+test('quest completion shows its result and a tour shows only the finish action', () => {
+    const { FinishTemplate } = load('src/components/game/finish/FinishTemplate.js', {
         react: { useContext: () => ({}), useState: initial => [initial, () => {}] },
-        'react/jsx-runtime': jsxRuntime,
-        'react-native': { View: 'View', Text: 'Text' },
-        '../../../context/mainContext': { MainContext: {} },
-        '../../../context/types': { QUEST_SCREEN: 'quest' },
-        '../../../styles/mainStyle': styles,
-        '../../../styles/gameStyle': styles,
-        '../ProgressBar': { ProgressBar: 'ProgressBar' },
-        '../GameTitle': { GameTitle: 'GameTitle' },
-        '../FinishQuest': { FinishQuest: 'FinishQuest' },
-        '../FinishTour': { FinishTour: 'FinishTour' },
-        '../FinishQuestion': { FinishQuestion: 'FinishQuestion' },
-        '../FinishButton': { FinishButton: 'FinishButton' },
+        'react/jsx-runtime': jsxRuntime, 'react-native': { View: 'View' },
+        '../../../context/mainContext': { MainContext: {} }, '../../../context/types': { QUEST_SCREEN: 'quest' },
+        '../../../styles/gameStyle': styles, '../ProgressBar': { ProgressBar: 'ProgressBar' },
+        '../GameTitle': { GameTitle: 'GameTitle' }, './FinishQuestion': { FinishQuestion: 'FinishQuestion' },
+        './FinishResult': { FinishResult: 'FinishResult' }, './FinishRelatedQuests': { FinishRelatedQuests: 'FinishRelatedQuests' },
+        './FinishButton': { FinishButton: 'FinishButton' },
         '../../quests/ResetModal': { ResetModal: 'ResetModal' },
-        '../../quests/ResetButton': { ResetButton: 'ResetButton' },
-        '../../quests/Quests': { Quests: 'Quests' },
     })
-    const game = { finish: true, sight_title: 'Последняя точка', quest_city: 'Город' }
-    const content = 'Квест пройден!'
-    for (const formatId of [1, 2]) {
-        const ordinary = FinishTemplate({ game, content, formatId })
-        assert.ok(findElement(ordinary, node => node.type === (formatId === 2 ? 'FinishTour' : 'FinishQuest')))
+    const game = { finish: true, format_id: 1, finish_answer_display: 'кот дом', finish_explanations: [] }
+    const final = FinishTemplate({ game, content: 'Квест пройден!' })
+    const result = findElement(final, node => node.type === 'FinishResult')
+    assert.equal(result.props.game, game)
+    assert.equal(result.props.content, 'Квест пройден!')
+    assert.ok(findElement(final, node => node.type === 'FinishRelatedQuests'))
+    assert.equal(findElement(final, node => node.type === 'FinishQuestion'), null)
 
-        const final = FinishTemplate({ game: { ...game, finish_answer_display: 'кот дом' }, content, formatId })
-        assert.equal(findElement(final, node => node.type === 'FinishQuest' || node.type === 'FinishTour'), null)
-        assert.ok(containsText(final, 'КОТ ДОМ'))
-        assert.ok(containsText(final, content))
-        assert.ok(findElement(final, node => node.type === 'FinishButton'))
-        assert.ok(findElement(final, node => node.type === 'ResetButton'))
+    const pending = { ...game, finish: false, finish_question: { text: 'Загадка' } }
+    assert.ok(findElement(FinishTemplate({ game: pending }), node => node.type === 'FinishQuestion'))
+    for (const tour of [{ ...game, format_id: 2 }, { ...pending, format_id: '2' }]) {
+        const tree = FinishTemplate({ game: tour })
+        assert.equal(findElement(tree, node => node.type === 'FinishButton').props.label, 'К списку квестов')
+        assert.equal(findElement(tree, node => node.type === 'FinishQuestion' || node.type === 'FinishResult'), null)
     }
 })
 
-test('finish question shows the route answers in uppercase and uses the shared answer form', () => {
-    const { FinishQuestion } = load('src/components/game/FinishQuestion.js', {
+test('finish question uses the separate answer list and the shared answer form', () => {
+    const { FinishQuestion } = load('src/components/game/finish/FinishQuestion.js', {
         react: { useContext: () => ({}), useState: initial => [initial, () => {}] },
         'react/jsx-runtime': jsxRuntime,
         'react-native': { View: 'View', Text: 'Text' },
-        '../../styles/mainStyle': styles,
-        '../../context/mainContext': { MainContext: {} },
-        '../../scripts/http': { Http: {} },
-        './AnswerForm': { AnswerForm: 'AnswerForm' },
+        '../../../styles/mainStyle': styles,
+        '../../../context/mainContext': { MainContext: {} },
+        '../../../scripts/http': { Http: {} },
+        '../AnswerForm': { AnswerForm: 'AnswerForm' },
+        './FinishAnswers': { FinishAnswers: 'FinishAnswers' },
     })
     const question = { text: 'Загадка', answers: ['фонарь', 'кот дом'], inputs: 2 }
     const setGame = () => {}
     const tree = FinishQuestion({ question, setGame })
-    assert.ok(findElement(tree, node => node.type === 'Text' && node.props.children === 'ФОНАРЬ, КОТ ДОМ'))
+    assert.equal(findElement(tree, node => node.type === 'FinishAnswers').props.answers, question.answers)
     assert.equal(findElement(tree, node => node.type === 'AnswerForm').props.inputCount, question.inputs)
 })
 
@@ -948,17 +1026,18 @@ test('finish question sends one answer per field and completes only on success',
     let cursor = 0
     let updated
     const completed = { finish: true, finish_question: null }
-    const { FinishQuestion } = load('src/components/game/FinishQuestion.js', {
+    const { FinishQuestion } = load('src/components/game/finish/FinishQuestion.js', {
         react: {
             useContext: () => ({ questId: 1, token: 'test-token' }),
             useState: () => [answersState, value => { answersState = value }],
         },
         'react/jsx-runtime': jsxRuntime,
         'react-native': { View: 'View', Text: 'Text', Keyboard: { dismiss() {} } },
-        '../../styles/mainStyle': styles,
-        '../../context/mainContext': { MainContext: {} },
-        './AnswerForm': { AnswerForm: 'AnswerForm' },
-        '../../scripts/http': { Http: { post: async (url, body, token) => {
+        '../../../styles/mainStyle': styles,
+        '../../../context/mainContext': { MainContext: {} },
+        '../AnswerForm': { AnswerForm: 'AnswerForm' },
+        './FinishAnswers': { FinishAnswers: 'FinishAnswers' },
+        '../../../scripts/http': { Http: { post: async (url, body, token) => {
             assert.ok(url.endsWith('/games/checkFinishAnswer/1'))
             assert.equal(token, 'test-token')
             assert.equal(body.quest_answer.length, 2)
@@ -1005,12 +1084,14 @@ test('finish question sends one answer per field and completes only on success',
     assert.equal(updated, completed)
 })
 
-test('initial format selection still starts an excursion', async () => {
+test('initial format selection saves quest options and still starts an excursion', async () => {
     const states = []
+    const mainContext = {}, locationContext = {}, saved = []
+    const options = { showMap: false, showAddress: true }
     let cursor = 0, submitted, updated
     const { GameFormatTemplate } = load('src/components/game/template/GameFormatTemplate.js', {
         react: {
-            useContext: () => ({ questId: 1, token: 'test-token' }),
+            useContext: context => context === mainContext ? { questId: 1, token: 'test-token' } : { options },
             useEffect: () => {},
             useState: initial => {
                 const index = cursor++
@@ -1021,37 +1102,56 @@ test('initial format selection still starts an excursion', async () => {
         'react/jsx-runtime': jsxRuntime,
         'react-native': { View: 'View', TouchableOpacity: 'Button', Text: 'Text' },
         '../../../styles/mainStyle': styles, '../../../styles/gameStyle': styles,
-        '../../../context/mainContext': { MainContext: {} },
+        '../../../context/mainContext': { MainContext: mainContext },
+        '../../../context/QuestLocationContext': {
+            QuestLocationContext: locationContext,
+            saveQuestLocationOptions: async (questId, value) => { saved.push([questId, value]) },
+        },
         '../../../scripts/questOptions': { optionEnabled: value => value !== false && value !== 0 && value !== '0' },
         '../GameFormat': { GameFormat: 'GameFormat' },
+        '../QuestLocationSettings': { QuestLocationSettings: 'QuestLocationSettings' },
         '../../common/Loader': { Loader: 'Loader' }, '../../common/Error': { Error: 'Error' },
         '../../../scripts/http': { Http: { post: async (url, body, token) => {
             assert.ok(url.endsWith('/games/setFormat/1'))
             assert.equal(token, 'test-token')
             submitted = body
-            return { success: 1, data: { step: 1, format_id: 2, status: 2 } }
+            return { success: 1, data: { step: 1, format_id: body.format_id } }
         } } },
     })
     const render = () => { cursor = 0; return GameFormatTemplate({ setGame: value => { updated = value } }) }
     let tree = render()
+    await findElement(tree, node => node.type === 'Button').props.onPress()
+    assert.deepEqual(submitted, { format_id: 1 })
+    assert.deepEqual(saved, [[1, options]])
+    tree = render()
     findElement(tree, node => node.type === 'GameFormat').props.setSelectedId(2)
     tree = render()
     await findElement(tree, node => node.type === 'Button').props.onPress()
     assert.deepEqual(submitted, { format_id: 2 })
-    assert.deepEqual(updated, { step: 1, format_id: 2, status: 2 })
+    assert.deepEqual(updated, { step: 1, format_id: 2 })
+    assert.deepEqual(saved, [[1, options]])
 })
 
 test('the in-game format-change dialog is disabled while ordinary dialogs still work', () => {
+    let options = defaultLocationOptions
     const mocks = {
+        react: { useContext: () => ({ options }) },
+        '../../../context/QuestLocationContext': { QuestLocationContext: {} },
         'react/jsx-runtime': jsxRuntime,
         'react-native': { View: 'View', ScrollView: 'ScrollView', KeyboardAvoidingView: 'KeyboardAvoidingView' },
         'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 24 }) },
         '../../../hooks/useKeyboardScroll': { useKeyboardScroll: () => ({}) },
         '../../../styles/mainStyle': styles, '../../../styles/gameStyle': styles,
     }
-    for (const name of ['ModalClose', 'ModalAnswer1', 'ModalAnswer2', 'ModalTask1', 'ModalTask2', 'ModalFullTask', 'ModalHint', 'ModalHintAlert', 'ModalSkipAlert', 'ModalBackAlert', 'ModalProgress']) {
-        mocks['../modal/' + name] = { [name]: name }
+    const dialogGroups = {
+        modal: ['ModalClose', 'ModalAnswer1', 'ModalAnswer2', 'ModalSkipAlert', 'ModalBackAlert', 'ModalProgress'],
+        tasks: ['ModalTask1', 'ModalTask2', 'ModalFullTask'],
+        hints: ['ModalHint', 'ModalHintAlert'],
     }
+    for (const [folder, names] of Object.entries(dialogGroups)) {
+        for (const name of names) mocks[`../${folder}/${name}`] = { [name]: name }
+    }
+    mocks['../finish/FinishExplanations'] = { FinishExplanations: 'FinishExplanations' }
     const { ModalTemplate } = load('src/components/game/template/ModalTemplate.js', mocks)
     const props = { game: {}, setModal: () => {}, setGame: () => {}, nextGame: () => {} }
     const disabled = ModalTemplate({ ...props, modal: 'changeFormat' })
@@ -1061,6 +1161,15 @@ test('the in-game format-change dialog is disabled while ordinary dialogs still 
     assert.equal(answer.type, 'KeyboardAvoidingView')
     assert.equal(answer.props.behavior, 'padding')
     assert.equal(answer.props.keyboardVerticalOffset, 24)
+
+    const sight = { sight_address: 'Адрес', sight_latitude: 42, sight_longitude: 44 }
+    for (const [showMap, showAddress] of [[true, true], [true, false], [false, true], [false, false]]) {
+        options = { showMap, showAddress }
+        const details = ModalTemplate({ ...props, game: sight, modal: 'answer1' })
+        const { address, location } = findElement(details, node => node.type === 'ModalAnswer1').props
+        assert.equal(address, showAddress ? sight.sight_address : null)
+        assert.equal(location, showMap ? '42,44' : null)
+    }
 })
 
 test('game keyboard avoidance reserves space and is disabled underneath a modal', () => {
@@ -1087,7 +1196,7 @@ test('zero quest limits hide only the corresponding extra regardless of its curr
     }
 })
 
-test('exhausting an initially positive allowance keeps the zero counter and purchase control visible', () => {
+test('exhausting the allowance keeps the zero counters without purchase controls', () => {
     const callbacks = { setGame: () => {}, setModal: () => {}, nextGame: () => {} }
     const tree = GameTemplate({ ...callbacks, game: {
         step: 1, format_id: 1, quest_hints_number: 3, quest_skips_number: 2,
@@ -1099,10 +1208,10 @@ test('exhausting an initially positive allowance keeps the zero counter and purc
     assert.ok(skips)
     assert.equal(hints.props.hints, 0)
     assert.equal(hints.props.showHint, false)
-    assert.equal(hints.props.setGame, callbacks.setGame)
+    assert.equal(hints.props.canBuy, undefined)
     assert.equal(skips.props.skips, 0)
     assert.equal(skips.props.showSkip, false)
-    assert.equal(skips.props.setGame, callbacks.setGame)
+    assert.equal(skips.props.canBuy, undefined)
 })
 
 test('older API responses without quest allowances keep existing controls visible', () => {

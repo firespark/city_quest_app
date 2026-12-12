@@ -1,10 +1,10 @@
 import { useContext } from 'react'
 import { View, Image, Text, TouchableOpacity } from 'react-native'
 
-import { gameStyle } from '../../styles/gameStyle'
-import { MainContext } from '../../context/mainContext'
-import { Http } from '../../scripts/http'
-import { AnswerForm } from './AnswerForm'
+import { gameStyle } from '../../../styles/gameStyle'
+import { MainContext } from '../../../context/mainContext'
+import { Http } from '../../../scripts/http'
+import { AnswerForm } from '../AnswerForm'
 
 export const TaskAnswerForm = ({ game, setGame, setModal, answerNumber }) => {
     const { questId, token, answersState, setAnswersState } = useContext(MainContext)
@@ -30,7 +30,7 @@ export const TaskAnswerForm = ({ game, setGame, setModal, answerNumber }) => {
                 <View style={gameStyle.hintContainer}>
                     <TouchableOpacity activeOpacity={0.7} onPress={() => setModal(`hint${answerNumber}`)}>
                         <View style={gameStyle.hintPill}>
-                            <Image source={require('../../../assets/img/hint.png')} style={gameStyle.hintIcon} />
+                            <Image source={require('../../../../assets/img/hint.png')} style={gameStyle.hintIcon} />
                             <Text style={gameStyle.hintTextActive}>Подсказка</Text>
                         </View>
                     </TouchableOpacity>

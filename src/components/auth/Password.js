@@ -14,24 +14,19 @@ export const Password = ({ email, setError, changeScreen, token, screen, setLoad
     const [showPassword, setShowPassword] = useState(false)
 
     const checkPassword = async () => {
-        setLoader(true)
         setError(null)
-        setErrorStyle(false)
+        setErrorStyle(!input)
+        if (!input) return
 
-        if (!input) {
-            setErrorStyle(true)
-            setError('Введите пароль')
-            setLoader(false)
-            return
-        }
-
+        setLoader(true)
         try {
             const output = await Http.post(`${process.env.EXPO_PUBLIC_API_URL}/auth/login`, { email, password: input }, token)
             if (output.success == 1) {
                 changeScreen(screen)
-            } else {
+            } else if (output.error === 'Неправильный Email или Пароль') {
                 setErrorStyle(true)
-                setError(output.error || 'Неверный пароль')
+            } else {
+                setError(output.error || 'Не удалось войти. Попробуй ещё раз.')
             }
         } catch (e) {
             console.error('Error:', e);
@@ -52,7 +47,11 @@ export const Password = ({ email, setError, changeScreen, token, screen, setLoad
                     secureTextEntry={!showPassword}
                     style={[mainStyle.input, errorStyle && mainStyle.inputError, authStyle.eyePadding]}
                     placeholderTextColor={'#BDC3C7'}
-                    onChangeText={setInput}
+                    onChangeText={value => {
+                        setInput(value)
+                        setErrorStyle(false)
+                        setError(null)
+                    }}
                     autoCapitalize="none"
                 />
                 <TouchableOpacity

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { View, Text, TextInput, TouchableOpacity } from 'react-native'
+import { Keyboard, View, Text, TextInput, TouchableOpacity } from 'react-native'
 
 import { mainStyle } from '../../styles/mainStyle'
 import { contactsStyle } from '../../styles/contactsStyle'
@@ -7,6 +7,7 @@ import { contactsStyle } from '../../styles/contactsStyle'
 import { Agreement } from '../auth/Agreement'
 import { Loader } from '../common/Loader'
 import { Error } from '../common/Error'
+import { Notice } from '../common/Notice'
 import { Http } from '../../scripts/http'
 
 export const ContactsForm = () => {
@@ -20,100 +21,75 @@ export const ContactsForm = () => {
     const [error, setError] = useState(null)
     const [sent, setSent] = useState(null)
 
-    const [style, setStyle] = useState({
-        name: null,
-        email: null,
-        message: null,
-    })
+    const [invalid, setInvalid] = useState({})
 
     const sendEmail = async () => {
-        setLoader(true)
         setError(null)
-        setStyle({ name: null, email: null, message: null })
+        const fields = { name: name?.trim(), email: email?.trim(), message: message?.trim() }
+        setInvalid({ name: !fields.name, email: !fields.email, message: !fields.message, agreement: !agree })
+        if (!agree || !fields.name || !fields.email || !fields.message) return
 
-        if (!agree) {
-            setError('Не отмечена галочка согласия обработки персональных данных')
-            setLoader(false)
-        }
-        else if (!name) {
-            setStyle({ ...style, name: mainStyle.inputError })
-            setLoader(false)
-        }
-        else if (!email) {
-            setStyle({ ...style, email: mainStyle.inputError })
-            setLoader(false)
-        }
-        else if (!message) {
-            setStyle({ ...style, message: mainStyle.inputError })
-            setLoader(false)
-        }
-        else {
-            const postdata = { name, email, message }
-            try {
-                const output = await Http.post(`${process.env.EXPO_PUBLIC_API_URL}/contacts/send`, postdata)
-
-                if (output.success == 1) {
-                    setSent(output.data.message)
-                }
-                else {
-                    setError(output.error || 'Возникли ошибки. Пожалуйста, сообщите разработчикам об этом')
-                }
+        Keyboard.dismiss()
+        setLoader(true)
+        try {
+            const output = await Http.post(`${process.env.EXPO_PUBLIC_API_URL}/contacts/send`, fields)
+            if (output.success == 1) {
+                setSent(output.data.message)
+            } else {
+                setError(output.error || 'Возникли ошибки. Пожалуйста, сообщите разработчикам об этом')
             }
-            catch (e) {
-                console.error('Error:', e)
-                setError('Возникли ошибки. Пожалуйста, сообщите разработчикам об этом')
-            }
-            finally {
-                setLoader(false)
-            }
+        } catch (e) {
+            console.error('Error:', e)
+            setError('Возникли ошибки. Пожалуйста, сообщите разработчикам об этом')
+        } finally {
+            setLoader(false)
         }
     }
-
-    if (loader) return <Loader />
 
     return (
         <View style={contactsStyle.contactsCard}>
             {error && <View style={mainStyle.mb15}><Error text={error} /></View>}
 
             {sent ? (
-                <View style={mainStyle.successBlock}>
-                    <Text style={mainStyle.successText}>{sent}</Text>
-                </View>
+                <Notice text={sent} success />
             ) : (
                 <View style={contactsStyle.contactsFormWrapper}>
                     <Text style={[mainStyle.titleMain, mainStyle.textCenter]}>Написать разработчикам</Text>
 
                     <TextInput
                         placeholder="Имя"
-                        style={[mainStyle.modernInput, style.name]}
+                        style={[mainStyle.modernInput, invalid.name && mainStyle.inputError]}
                         placeholderTextColor={'#BDC3C7'}
                         onChangeText={(value) => {
-                            setStyle({ ...style, name: null })
+                            setInvalid(current => ({ ...current, name: false }))
                             setName(value)
                         }}
                     />
                     <TextInput
                         placeholder="Email или телефон для связи"
-                        style={[mainStyle.modernInput, style.email]}
+                        style={[mainStyle.modernInput, invalid.email && mainStyle.inputError]}
                         placeholderTextColor={'#BDC3C7'}
                         onChangeText={(value) => {
-                            setStyle({ ...style, email: null })
+                            setInvalid(current => ({ ...current, email: false }))
                             setEmail(value)
                         }}
                     />
                     <TextInput
                         placeholder="Сообщение"
-                        style={[mainStyle.modernTextarea, style.message]}
+                        style={[mainStyle.modernTextarea, invalid.message && mainStyle.inputError]}
                         placeholderTextColor={'#BDC3C7'}
                         multiline
                         numberOfLines={4}
                         onChangeText={(value) => {
-                            setStyle({ ...style, message: null })
+                            setInvalid(current => ({ ...current, message: false }))
                             setMessage(value)
                         }}
                     />
 
-                    <Agreement agree={agree} setAgree={setAgree} />
+                    <Agreement agree={agree} invalid={invalid.agreement} setAgree={value => {
+                        setAgree(value)
+                        setInvalid(current => ({ ...current, agreement: false }))
+                    }} />
 
                     <View style={[mainStyle.center, mainStyle.mt20]}>
                         <TouchableOpacity
@@ -126,6 +102,7 @@ export const ContactsForm = () => {
                     </View>
                 </View>
             )}
+            {loader && <Loader overlay />}
         </View>
     )
 }

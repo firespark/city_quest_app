@@ -4,7 +4,7 @@
 node_modules/
 
 # Expo
-.expo/
+/.expo
 dist/
 web-build/
 expo-env.d.ts
@@ -29,15 +29,18 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
+# Environment overrides
+.env
+.env.*
+!.env.example
 
 # typescript
 *.tsbuildinfo
-.env
 .gitignore
 
 repomix-output.txt
 pack.bat
 
 android/
+audit.md
+AUDIT.md

@@ -1,5 +1,7 @@
 import { useState, useContext } from 'react'
 import { View, ScrollView } from 'react-native'
+import { KeyboardFormLayout } from '../components/common/KeyboardFormLayout'
+import { useKeyboardScroll } from '../hooks/useKeyboardScroll'
 
 import { mainStyle } from '../styles/mainStyle'
 import { headerStyle } from '../styles/headerStyle'
@@ -20,6 +22,7 @@ import { Error } from '../components/common/Error'
 import { MainContext } from '../context/mainContext'
 
 export const PasswordResetScreen = () => {
+    const keyboardScroll = useKeyboardScroll()
     const { changeScreen, token } = useContext(MainContext)
 
     const [template, setTemplate] = useState(null)
@@ -42,10 +45,8 @@ export const PasswordResetScreen = () => {
             break
     }
 
-    if (loader) return <Loader />
-
     return (
-        <View style={mainStyle.pageBackground}>
+        <KeyboardFormLayout>
             <View style={[mainStyle.panelRow, headerStyle.panelHeader]}>
                 <Back />
                 <HeaderTitle title="Восстановление пароля" />
@@ -53,18 +54,19 @@ export const PasswordResetScreen = () => {
             </View>
 
             <ScrollView
+                {...keyboardScroll}
                 style={mainStyle.pageBackground}
                 contentContainerStyle={authStyle.authScrollContent}
                 keyboardShouldPersistTaps="handled"
             >
-                {error && <View style={mainStyle.mb20}><Error text={error} /></View>}
-                
                 <View style={[mainStyle.card, authStyle.authCardContent]}>
+                    {error && <Error text={error} style={mainStyle.mb15} />}
                     {content}
                 </View>
             </ScrollView>
 
             <Footer />
-        </View>
+            {loader && <Loader overlay />}
+        </KeyboardFormLayout>
     )
 }

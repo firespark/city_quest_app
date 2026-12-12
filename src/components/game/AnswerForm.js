@@ -44,14 +44,14 @@ export const AnswerForm = ({ inputCount, answers, onChangeAnswers, submitAnswers
     }
 
     return (
-        <>
+        <View style={gameStyle.answerForm}>
             {loading ? (
                 <View style={mainStyle.mt30}>
                     <Loader />
                 </View>
             ) : (
                 <>
-                    <View style={mainStyle.mt15}>
+                    <View>
                         {values.map((value, index) => {
                             const result = inputResults[index]
                             const resultStyle = result == null ? null : result == 1 ? mainStyle.inputCorrect : mainStyle.inputError
@@ -93,6 +93,6 @@ export const AnswerForm = ({ inputCount, answers, onChangeAnswers, submitAnswers
                     <Text style={mainStyle.errorText}>{error}</Text>
                 </View>
             ) : null}
-        </>
+        </View>
     )
 }

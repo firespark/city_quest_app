@@ -14,7 +14,6 @@ export const arStyle = StyleSheet.create({
     object: { position: 'absolute', width: '80%', height: 120, alignItems: 'center', justifyContent: 'center' },
     objectText: { width: '100%', height: '100%', color: '#FFE066', fontSize: 26, fontWeight: '700', textAlign: 'center', textAlignVertical: 'center', textShadowColor: '#000000', textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 4 },
     guidance: { position: 'absolute', bottom: 12, left: 12, right: 12, borderRadius: 12, padding: 10, backgroundColor: '#17212BE6' },
-    guidanceActive: { backgroundColor: '#216F2DE6' },
     actions: { padding: 16, gap: 12 },
     taskContent: { padding: 20, gap: 16, marginTop: 16 },
     utilityButton: { alignSelf: 'center', maxWidth: '100%', minHeight: 44, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 16, borderWidth: 1, borderColor: '#17A2B8', borderRadius: 12, backgroundColor: '#F1F5F9' },

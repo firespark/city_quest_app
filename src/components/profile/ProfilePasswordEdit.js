@@ -78,10 +78,6 @@ export const ProfilePasswordEdit = ({ setTemplate, setSuccess }) => {
         }
     }
 
-    if (loader) {
-        return <Loader />
-    }
-
     return (
         <View style={profileStyle.editContainer}>
             <Text style={[profileStyle.label, mainStyle.mb10]}>Новый пароль</Text>
@@ -91,18 +87,28 @@ export const ProfilePasswordEdit = ({ setTemplate, setSuccess }) => {
                 secureTextEntry={true}
                 style={[profileStyle.inputModern, style]}
                 placeholderTextColor={'#BDC3C7'}
-                onChangeText={(value) => setInput(value)}
+                onChangeText={value => {
+                    setInput(value)
+                    setStyle(null)
+                    setConfirmStyle(null)
+                    setError(null)
+                }}
                 autoCapitalize="none"
             />
 
-            <Text style={[profileStyle.label, mainStyle.mb10, mt5]}>Повторите пароль</Text>
+            <Text style={[profileStyle.label, mainStyle.mb10, mainStyle.mt5]}>Повторите пароль</Text>
 
             <TextInput
                 placeholder="Повторите пароль"
                 secureTextEntry={true}
                 style={[profileStyle.inputModern, confirmStyle]}
                 placeholderTextColor={'#BDC3C7'}
-                onChangeText={(value) => setConfirmInput(value)}
+                onChangeText={value => {
+                    setConfirmInput(value)
+                    setStyle(null)
+                    setConfirmStyle(null)
+                    setError(null)
+                }}
                 autoCapitalize="none"
             />
 
@@ -119,6 +125,7 @@ export const ProfilePasswordEdit = ({ setTemplate, setSuccess }) => {
             >
                 <Text style={mainStyle.buttonText}>Сохранить</Text>
             </TouchableOpacity>
+            {loader && <Loader overlay />}
         </View>
     )
 }

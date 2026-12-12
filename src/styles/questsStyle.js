@@ -1,6 +1,37 @@
 import { StyleSheet } from 'react-native'
 
 export const questsStyle = StyleSheet.create({
+    purchaseInfo: {
+        backgroundColor: '#F1F5F9',
+        borderRadius: 16,
+        paddingHorizontal: 14,
+        paddingVertical: 10,
+        gap: 4,
+    },
+    purchaseTitle: {
+        fontSize: 15,
+        fontWeight: '700',
+        color: '#2C3E50',
+        textAlign: 'center',
+    },
+    purchaseAddress: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'center',
+        columnGap: 6,
+    },
+    purchaseSite: {
+        fontSize: 15,
+        fontWeight: '700',
+        color: '#12879A',
+        textAlign: 'center',
+    },
+    purchaseHelp: {
+        fontSize: 14,
+        color: '#2C3E50',
+        textAlign: 'center',
+    },
 
     // Containers
     questCardWrapper: {
@@ -85,7 +116,6 @@ export const questsStyle = StyleSheet.create({
         borderRadius: 12,
     },
     questImagePadding: {
-        paddingBottom: 15,
         paddingBottom: 8,
     },
     questImageContainer: {

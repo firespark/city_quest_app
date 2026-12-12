@@ -10,15 +10,14 @@ export const RegisterButton = () => {
 
     return (
         <View style={mainStyle.center}>
-            <Text style={[mainStyle.textCenter, mainStyle.mb20, mainStyle.textRed]}>
-                Чтобы приобрести этот квест-тур, необходимо авторизоваться.
-                Иначе мы не сможем сохранить вашу покупку.
+            <Text style={[mainStyle.textCenter, mainStyle.mb20]}>
+                Уже купил квест? Войди в свой аккаунт.
             </Text>
             <TouchableOpacity
-                style={[mainStyle.buttonBuy]}
+                style={mainStyle.button}
                 onPress={() => changeScreen(AUTH_SCREEN)}
             >
-                <Text style={mainStyle.buttonText}>Авторизоваться</Text>
+                <Text style={mainStyle.buttonText}>Войти</Text>
             </TouchableOpacity>
         </View>
     )

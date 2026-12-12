@@ -1,10 +1,11 @@
 import { useContext, useState } from 'react'
 import { Keyboard, Text, View } from 'react-native'
 
-import { mainStyle } from '../../styles/mainStyle'
-import { MainContext } from '../../context/mainContext'
-import { Http } from '../../scripts/http'
-import { AnswerForm } from './AnswerForm'
+import { mainStyle } from '../../../styles/mainStyle'
+import { MainContext } from '../../../context/mainContext'
+import { Http } from '../../../scripts/http'
+import { AnswerForm } from '../AnswerForm'
+import { FinishAnswers } from './FinishAnswers'
 
 export const FinishQuestion = ({ question, setGame }) => {
     const { questId, token } = useContext(MainContext)
@@ -23,12 +24,10 @@ export const FinishQuestion = ({ question, setGame }) => {
 
     return (
         <View style={[mainStyle.card, mainStyle.container]}>
-            <Text style={mainStyle.subtitle}>Последняя загадка</Text>
-            <Text style={mainStyle.paragraph}>{question.text}</Text>
+            <Text style={[mainStyle.subtitle, mainStyle.textCenter]}>Загадка</Text>
+            <Text style={[mainStyle.paragraph, mainStyle.textCenter]}>{question.text}</Text>
             {question.answers.length > 0 && (
-                <Text selectable style={[mainStyle.paragraph, mainStyle.textBold]}>
-                    {question.answers.join(', ').toUpperCase()}
-                </Text>
+                <FinishAnswers answers={question.answers} />
             )}
             <AnswerForm
                 inputCount={Number(question.inputs ?? 1)}

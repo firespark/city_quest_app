@@ -1,4 +1,5 @@
-import { View, Text, Image, TouchableOpacity, Linking } from 'react-native'
+import { View, Text, TouchableOpacity, Linking } from 'react-native'
+import { RemoteImage } from '../../common/RemoteImage'
 import { Ionicons } from '@expo/vector-icons'
 
 import { mainStyle } from '../../../styles/mainStyle'
@@ -6,7 +7,6 @@ import { gameStyle } from '../../../styles/gameStyle'
 
 import { GameTitle } from '../GameTitle'
 import { ProgressBar } from '../ProgressBar'
-import { Sight } from '../Sight'
 
 import { NextGame } from '../NextGame'
 
@@ -14,6 +14,7 @@ import { FormattedContent } from '../../common/FormattedContent'
 
 export const TourTemplate = ({ game, setGame, setModal, nextGame }) => {
     const location = game.sight_latitude + ',' + game.sight_longitude
+    const isLastSight = Number(game.step) === Number(game.step_numbers?.at(-1))
 
     return (
         <View style={gameStyle.playTemplateContainer}>
@@ -36,7 +37,7 @@ export const TourTemplate = ({ game, setGame, setModal, nextGame }) => {
                     
                     {game.sight_image ? (
                         <View style={gameStyle.modalAnswerImageBg}>
-                            <Image
+                            <RemoteImage
                                 source={{ uri: game.sight_image }}
                                 style={gameStyle.sightImage}
                             />
@@ -81,6 +82,7 @@ export const TourTemplate = ({ game, setGame, setModal, nextGame }) => {
             <View style={mainStyle.mt15}>
                 <NextGame
                     nextGame={nextGame}
+                    label={isLastSight && !game.is_level ? 'Завершить экскурсию' : undefined}
                 />
             </View>
 

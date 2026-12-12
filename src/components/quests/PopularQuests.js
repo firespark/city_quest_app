@@ -3,11 +3,12 @@ import { View } from 'react-native'
 import { Quest } from './Quest'
 
 import { Loader } from '../common/Loader'
-import { Error } from '../common/Error'
+import { Notice } from '../common/Notice'
 import { ConnectionError } from '../common/ConnectionError'
 
 import { MainContext } from '../../context/mainContext'
 import { Http } from '../../scripts/http'
+import { mainStyle } from '../../styles/mainStyle'
 
 export const PopularQuests = () => {
 
@@ -62,11 +63,7 @@ export const PopularQuests = () => {
         return <ConnectionError onRetry={fetchData} />
     }
     if (error) {
-        return (
-            <View style={mainStyle.mb20}>
-                <Text style={mainStyle.errorText}>{error}</Text>
-            </View>
-        )
+        return <Notice text={error} style={mainStyle.mb20} />
     }
 
     return (

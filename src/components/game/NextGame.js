@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native'
 import { mainStyle } from '../../styles/mainStyle'
 
 
-export const NextGame = ({ nextGame }) => {
+export const NextGame = ({ nextGame, label = 'Дальше' }) => {
 
     return (
         <View style={[mainStyle.center, mainStyle.mt30, mainStyle.mb30]}>
@@ -14,7 +14,7 @@ export const NextGame = ({ nextGame }) => {
                     nextGame()
                 }}
             >
-                <Text style={mainStyle.buttonText}>Дальше</Text>
+                <Text style={mainStyle.buttonText}>{label}</Text>
             </TouchableOpacity>
         </View>
     )
