@@ -59,5 +59,6 @@ export const useKeyboardScroll = (enabled = true) => {
         },
         onKeyboardDidHide: () => { keyboardTop.current = null },
         onLayout: revealInput,
+        onContentSizeChange: revealInput,
     }
 }

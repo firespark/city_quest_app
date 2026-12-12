@@ -15,7 +15,7 @@ import { StartFinish } from '../components/quests/StartFinish'
 import { StartButton } from '../components/quests/StartButton'
 import { ResetButton } from '../components/quests/ResetButton'
 import { RegisterButton } from '../components/quests/RegisterButton'
-import { BuyButton } from '../components/quests/BuyButton'
+import { QuestPurchaseInfo } from '../components/quests/QuestPurchaseInfo'
 import { Footer } from '../components/common/Footer'
 import { Loader } from '../components/common/Loader'
 import { Error } from '../components/common/Error'
@@ -103,22 +103,10 @@ export const QuestScreen = () => {
                     {data.content2 && (
                         <View>
                             <View style={mainStyle.mt20}>
-                                {!data.available ? (
-                                    data.is_auth ? (
-                                        <BuyButton
-                                            questId={data.id}
-                                            onSuccess={fetchData}
-                                        />
-                                    ) : (
-                                        <RegisterButton />
-                                    )
+                                {data.available ? (
+                                    <StartButton changeScreen={changeScreen} progress={progress} />
                                 ) : (
-                                    <>
-                                        <StartButton
-                                            changeScreen={changeScreen}
-                                            progress={progress}
-                                        />
-                                    </>
+                                    <QuestPurchaseInfo />
                                 )}
                             </View>
                             <View style={[mainStyle.card, mainStyle.mt30]}>
@@ -131,14 +119,10 @@ export const QuestScreen = () => {
 
                     <View style={mainStyle.mt20}>
                         {!data.available ? (
-                            data.is_auth ? (
-                                <BuyButton
-                                    questId={data.id}
-                                    onSuccess={fetchData}
-                                />
-                            ) : (
-                                <RegisterButton />
-                            )
+                            <>
+                                <QuestPurchaseInfo />
+                                {!data.is_auth && <RegisterButton />}
+                            </>
                         ) : (
                             <>
                                 <StartButton

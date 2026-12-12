@@ -2,7 +2,6 @@ import { AppErrorBoundary } from './src/components/common/AppErrorBoundary'
 import { MainState } from './src/context/MainState'
 import { Layout } from './src/Layout'
 import { StatusBar } from 'react-native'
-import { GoogleBillingProvider } from './src/context/GoogleBillingContext'
 import {
     SafeAreaProvider,
     SafeAreaView
@@ -13,16 +12,14 @@ export default function App() {
         <AppErrorBoundary>
             <SafeAreaProvider>
                 <MainState>
-                    <GoogleBillingProvider>
-                        <StatusBar barStyle="dark-content" />
+                    <StatusBar barStyle="dark-content" />
 
-                        <SafeAreaView
-                            style={{ flex: 1, backgroundColor: '#fff' }}
-                            edges={['top', 'bottom']}
-                        >
-                            <Layout />
-                        </SafeAreaView>
-                    </GoogleBillingProvider>
+                    <SafeAreaView
+                        style={{ flex: 1, backgroundColor: '#fff' }}
+                        edges={['top', 'bottom']}
+                    >
+                        <Layout />
+                    </SafeAreaView>
                 </MainState>
             </SafeAreaProvider>
         </AppErrorBoundary>

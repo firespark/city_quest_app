@@ -5,9 +5,9 @@ import { useKeyboardScroll } from '../../../hooks/useKeyboardScroll'
 import { BackQuest } from '../BackQuest'
 // import { ChangeGameFormat } from '../ChangeGameFormat'
 import { Skips } from '../Skips'
-import { Hints } from '../Hints'
+import { Hints } from '../hints/Hints'
 
-import { FinishTemplate } from './FinishTemplate'
+import { FinishTemplate } from '../finish/FinishTemplate'
 //import { ModeTemplate } from './ModeTemplate'
 import { TourTemplate } from './TourTemplate'
 import { GameFormatTemplate } from './GameFormatTemplate'
@@ -15,7 +15,6 @@ import { PlayTemplate } from './PlayTemplate'
 
 import { mainStyle } from '../../../styles/mainStyle'
 import { headerStyle } from '../../../styles/headerStyle'
-import { optionEnabled } from '../../../scripts/questOptions'
 
 export const GameTemplate = ({ game, setGame, setModal, nextGame, keyboardEnabled = true }) => {
     const insets = useSafeAreaInsets()
@@ -24,7 +23,8 @@ export const GameTemplate = ({ game, setGame, setModal, nextGame, keyboardEnable
     const hintsEnabled = game.quest_hints_number == null || Number(game.quest_hints_number) > 0
     const skipsEnabled = game.quest_skips_number == null || Number(game.quest_skips_number) > 0
 
-    let template = game.format_id === 2 ? (
+    const isTour = Number(game.format_id) === 2
+    let template = isTour ? (
         <TourTemplate
             game={game}
             setGame={setGame}
@@ -40,14 +40,13 @@ export const GameTemplate = ({ game, setGame, setModal, nextGame, keyboardEnable
         />
     )
 
-    if ((game.finish || game.finish_question) && game.step == game.step_total) {
+    if ((game.finish || (!isTour && game.finish_question)) && game.step == game.step_total) {
         template = <FinishTemplate
             title={game.quest_title}
             content={game.finish_content}
             game={game}
             setGame={setGame}
             setModal={setModal}
-            formatId={game.format_id}
         />
     }
 
@@ -83,19 +82,15 @@ export const GameTemplate = ({ game, setGame, setModal, nextGame, keyboardEnable
                     {game.format_id == 1 && !game.finish_question && skipsEnabled && (
                         <Skips
                             skips={game.skips_number}
-                            canBuy={optionEnabled(game.skips_purchase_enabled)}
                             showSkip={game.show_skip}
                             setModal={setModal}
-                            setGame={setGame}
                         />
                     )}
                     {game.format_id == 1 && !game.finish_question && hintsEnabled && (
                         <Hints
                             hints={game.hints_number}
-                            canBuy={optionEnabled(game.hints_purchase_enabled)}
                             showHint={game.show_hint}
                             setModal={setModal}
-                            setGame={setGame}
                         />
                     )}
                 </View>

@@ -6,7 +6,7 @@ export const ProfileEmail = ({ email }) => {
 		<View style={profileStyle.row}>
 			<Text style={profileStyle.label}>Email</Text>
 			<View style={profileStyle.valueBlock}>
-				<Text selectable style={profileStyle.value}>{email}</Text>
+				<Text selectable numberOfLines={1} style={profileStyle.value}>{email}</Text>
 			</View>
 		</View>
 	)

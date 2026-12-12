@@ -4,6 +4,7 @@ import { Quest } from './Quest'
 import { QuestFilters } from './QuestFilters'
 
 import { Loader } from '../common/Loader'
+import { Notice } from '../common/Notice'
 
 import { mainStyle } from '../../styles/mainStyle'
 import { ConnectionError } from '../common/ConnectionError'
@@ -67,11 +68,7 @@ export const Quests = ({ cityId, showFilters = false }) => {
         return <ConnectionError onRetry={fetchData} />
     }
     if (error) {
-        return (
-            <View style={mainStyle.mb20}>
-                <Text style={mainStyle.errorText}>{error}</Text>
-            </View>
-        )
+        return <Notice text={error} style={mainStyle.mb20} />
     }
 
     if (!data || data.length === 0) {

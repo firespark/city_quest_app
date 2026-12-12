@@ -1,4 +1,5 @@
 import { View, ScrollView } from 'react-native'
+import { useKeyboardScroll } from '../../hooks/useKeyboardScroll'
 
 import { TemplateClose } from './TemplateClose'
 
@@ -11,6 +12,7 @@ import { headerStyle } from '../../styles/headerStyle'
 
 
 export const EditTemplate = ({ user, setUser, template, setTemplate, setSuccess }) => {
+    const keyboardScroll = useKeyboardScroll()
 
     let content = null
 
@@ -45,6 +47,7 @@ export const EditTemplate = ({ user, setUser, template, setTemplate, setSuccess 
                 />
             </View>
             <ScrollView
+                {...keyboardScroll}
                 style={mainStyle.flex}
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="interactive"

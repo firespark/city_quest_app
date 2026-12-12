@@ -163,13 +163,15 @@ const withSocialAuth = config => {
 
     config = withGradleProperties(config, modConfig => {
         const values = {
-            VK_CLIENT_ID: process.env.EXPO_PUBLIC_VK_CLIENT_ID || '',
-            VK_CLIENT_SECRET: process.env.VK_CLIENT_SECRET || '',
-            YANDEX_CLIENT_ID: process.env.EXPO_PUBLIC_YANDEX_CLIENT_ID || '',
+            VK_CLIENT_ID: config.extra?.socialAuth?.vk,
+            VK_CLIENT_SECRET: process.env.VK_CLIENT_SECRET,
+            YANDEX_CLIENT_ID: config.extra?.socialAuth?.yandex,
         };
         for (const [key, value] of Object.entries(values)) {
+            const setting = value?.trim();
+            if (!setting) continue;
             modConfig.modResults = modConfig.modResults.filter(item => item.type !== 'property' || item.key !== key);
-            modConfig.modResults.push({ type: 'property', key, value: value.trim() });
+            modConfig.modResults.push({ type: 'property', key, value: setting });
         }
         return modConfig;
     });

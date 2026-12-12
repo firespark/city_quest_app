@@ -1,5 +1,6 @@
 import { useContext } from 'react'
-import { View, Text, Image, TouchableOpacity } from 'react-native'
+import { View, Text, TouchableOpacity } from 'react-native'
+import { RemoteImage } from '../common/RemoteImage'
 import { Ionicons } from '@expo/vector-icons'
 
 import { StatusBadge, AccessBadge } from './QuestBadges'
@@ -25,7 +26,7 @@ export const Quest = ({ quest }) => {
         >
             <View style={questsStyle.questImagePadding}>
                 <View style={questsStyle.questImageContainer}>
-                    <Image
+                    <RemoteImage
                         source={{ uri: quest.image }}
                         style={questsStyle.questCardImage}
                         resizeMode="cover"

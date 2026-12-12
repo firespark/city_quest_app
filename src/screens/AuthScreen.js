@@ -1,5 +1,7 @@
 import { useState, useContext } from 'react'
 import { View, ScrollView, Text } from 'react-native'
+import { KeyboardFormLayout } from '../components/common/KeyboardFormLayout'
+import { useKeyboardScroll } from '../hooks/useKeyboardScroll'
 
 import { mainStyle } from '../styles/mainStyle'
 import { headerStyle } from '../styles/headerStyle'
@@ -26,6 +28,7 @@ import { PROFILE_SCREEN } from '../context/types'
 import { MainContext } from '../context/mainContext'
 
 export const AuthScreen = () => {
+    const keyboardScroll = useKeyboardScroll()
     const [loader, setLoader] = useState(false)
     const [error, setError] = useState(null)
     const { changeScreen, token } = useContext(MainContext)
@@ -68,10 +71,8 @@ export const AuthScreen = () => {
             break
     }
 
-    if (loader) return <Loader />
-
     return (
-        <View style={mainStyle.pageBackground}>
+        <KeyboardFormLayout>
             <View style={headerStyle.panelHeader}>
                 <Back />
                 <HeaderTitle title="Авторизация" />
@@ -79,17 +80,19 @@ export const AuthScreen = () => {
             </View>
 
             <ScrollView
+                {...keyboardScroll}
                 style={mainStyle.pageBackground}
                 contentContainerStyle={authStyle.authScrollContent}
                 keyboardShouldPersistTaps="handled"
             >
-                {error && <View style={mainStyle.mb20}><Error text={error} /></View>}
                 <View style={[mainStyle.card, authStyle.authCardContent]}>
+                    {error && <Error text={error} style={mainStyle.mb15} />}
                     {content}
                 </View>
             </ScrollView>
 
             <Footer />
-        </View>
+            {loader && <Loader overlay />}
+        </KeyboardFormLayout>
     )
 }

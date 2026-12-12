@@ -3,8 +3,8 @@ import { View, Text } from 'react-native'
 import { mainStyle } from '../../../styles/mainStyle'
 import { gameStyle } from '../../../styles/gameStyle'
 
-import { TaskTemplate } from '../TaskTemplate'
-import { Hint } from '../Hint'
+import { TaskTemplate } from './TaskTemplate'
+import { Hint } from '../hints/Hint'
 
 export const ModalTask1 = ({ game, setModal, setGame }) => {
     const task = game.task1
@@ -31,7 +31,7 @@ export const ModalTask1 = ({ game, setModal, setGame }) => {
             {(game.sight_hint1) && (
                 <View style={gameStyle.gameHintSection}>
                     <Text style={gameStyle.gameSectionLabel}>Использованная подсказка:</Text>
-                    <Hint text={game.sight_hint1.text} image={game.sight_hint1.image} />
+                    <Hint hint={game.sight_hint1} />
                 </View>
             )}
 

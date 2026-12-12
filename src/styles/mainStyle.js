@@ -245,12 +245,6 @@ export const mainStyle = StyleSheet.create({
 		fontSize: 15,
 		color: '#17A2B8',
 	},
-	successText: {
-		fontSize: 18,
-		fontWeight: '800',
-		color: '#4CAF50',
-		textAlign: 'center',
-	},
 	correct: {
 		fontSize: 25,
 		lineHeight: 29,
@@ -414,12 +408,20 @@ export const mainStyle = StyleSheet.create({
 		marginTop: 20,
 		marginBottom: 10,
 	},
-	successBlock: {
-		padding: 20,
-		backgroundColor: '#F1F5F9',
-		borderRadius: 16,
+	notice: {
+		width: '100%',
+		flexDirection: 'row',
 		alignItems: 'center',
+		gap: 10,
+		borderRadius: 14,
+		borderWidth: 1,
+		paddingHorizontal: 12,
+		paddingVertical: 10,
 	},
+	noticeText: { flex: 1, fontSize: 15, lineHeight: 21, fontWeight: '500', color: '#2C3E50' },
+	noticeSuccess: { backgroundColor: '#FFFFFF', borderColor: '#4CAF50' },
+	noticeError: { backgroundColor: '#FFFFFF', borderColor: '#E74C3C' },
+	noticeCheck: { position: 'relative', top: 0, width: 24, height: 24, borderRadius: 12 },
 
 	// Aligns and Grids
 	row: {
@@ -525,9 +527,17 @@ export const mainStyle = StyleSheet.create({
 	checkbox: {
 		width: 22,
 		height: 22,
-		resizeMode: 'contain',
 		marginRight: 12,
+		borderWidth: 1,
+		borderRadius: 4,
+		borderColor: '#7F8C8D',
+		backgroundColor: '#FFFFFF',
+		alignItems: 'center',
+		justifyContent: 'center',
 	},
+	checkboxChecked: { borderColor: '#17A2B8', backgroundColor: '#17A2B8' },
+	checkboxError: { borderColor: '#E74C3C', borderWidth: 2 },
+	checkboxCheck: { color: '#FFFFFF', fontWeight: 'bold' },
 	checkboxText: {
 		fontSize: 14,
 		color: '#5A6A7A',
@@ -663,10 +673,18 @@ export const mainStyle = StyleSheet.create({
         backgroundColor: 'rgba(0,0,0,0.5)',
         padding: 20
     },
+    fullWidthImage: {
+        width: '100%',
+    },
     loaderOverlay: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
+    },
+    formLoader: {
+        ...StyleSheet.absoluteFillObject,
+        backgroundColor: 'rgba(255, 255, 255, 0.86)',
+        zIndex: 1,
     },
     loaderText: {
         marginTop: 20,

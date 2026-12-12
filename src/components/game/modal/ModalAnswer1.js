@@ -1,5 +1,6 @@
 import { useContext } from 'react'
-import { View, Text, Image, TouchableOpacity, Linking } from 'react-native'
+import { View, Text, TouchableOpacity, Linking } from 'react-native'
+import { RemoteImage } from '../../common/RemoteImage'
 
 import { mainStyle } from '../../../styles/mainStyle'
 import { gameStyle } from '../../../styles/gameStyle'
@@ -30,7 +31,7 @@ export const ModalAnswer1 = ({ title, image, address, location, description, set
                     
                     {image ? (
                         <View style={gameStyle.modalAnswerImageBg}>
-                            <Image
+                            <RemoteImage
                                 source={{ uri: image }}
                                 style={gameStyle.sightImage}
                             />

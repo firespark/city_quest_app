@@ -48,6 +48,7 @@ export const Code = ({ email, setTemplate, setError, setCode, setLoader, token }
                 keyboardType="number-pad"
                 onChangeText={(value) => {
                     setErrorStyle(false)
+                    setError(null)
                     setInput(value)
                 }}
             />

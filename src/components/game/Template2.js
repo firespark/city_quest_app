@@ -1,4 +1,5 @@
 import { View, Text, Image, TouchableOpacity } from 'react-native'
+import { RemoteImage } from '../common/RemoteImage'
 
 import { mainStyle } from '../../styles/mainStyle'
 import { gameStyle } from '../../styles/gameStyle'
@@ -28,7 +29,7 @@ export const Template2 = ({ game, setGame, setModal, taskNumber, isModal }) => {
                             activeOpacity={0.7}
                             onPress={() => setFullImage(task.image)}
                         >
-                            <Image
+                            <RemoteImage
                                 source={{ uri: task.image }}
                                 style={gameStyle.taskImage}
                             />

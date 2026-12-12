@@ -5,9 +5,9 @@ import { gameStyle } from '../../../styles/gameStyle'
 import { GameTitle } from '../GameTitle'
 import { ProgressBar } from '../ProgressBar'
 import { Sight } from '../Sight'
-import { Task1 } from '../Task1'
-import { Task2 } from '../Task2'
-import { TaskSign } from '../TaskSign'
+import { Task1 } from '../tasks/Task1'
+import { Task2 } from '../tasks/Task2'
+import { TaskSign } from '../tasks/TaskSign'
 import { NextGame } from '../NextGame'
 
 export const PlayTemplate = ({ game, setGame, setModal, nextGame }) => {

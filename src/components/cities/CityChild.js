@@ -1,5 +1,6 @@
 import { useContext } from 'react'
-import { View, Text, Image, TouchableOpacity } from 'react-native'
+import { View, Text, TouchableOpacity } from 'react-native'
+import { RemoteImage } from '../common/RemoteImage'
 
 import { mainStyle } from '../../styles/mainStyle'
 import { citiesStyle } from '../../styles/citiesStyle'
@@ -22,7 +23,7 @@ export const CityChild = ({ city }) => {
                     setCityData({ id: city.id, title: city.title })
                 }}
             >
-                <Image
+                <RemoteImage
                     source={{ uri: city.image }}
                     style={citiesStyle.cityImageSmall}
                 />
