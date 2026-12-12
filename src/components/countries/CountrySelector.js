@@ -1,6 +1,7 @@
 import { useContext, useState, useEffect } from 'react'
 import { View, Text, TouchableOpacity, Modal, FlatList } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { modalStyle } from '../../styles/modalStyle'
 import { MainContext } from '../../context/mainContext'
@@ -81,12 +82,17 @@ export const CountrySelector = () => {
                     activeOpacity={1}
                     onPress={() => { if (countryId) setModalVisible(false) }}
                 >
-                    <View style={modalStyle.countriesBottomSheet} onStartShouldSetResponder={() => true}>
+                    <SafeAreaView
+                        style={modalStyle.countriesBottomSheet}
+                        edges={['bottom']}
+                        onStartShouldSetResponder={() => true}
+                    >
                         <View style={modalStyle.countriesDragIndicator} />
 
                         <Text style={modalStyle.countriesSheetTitle}>Выберите страну</Text>
 
                         <FlatList
+                            style={modalStyle.countriesList}
                             data={countries}
                             keyExtractor={item => item.id.toString()}
                             showsVerticalScrollIndicator={false}
@@ -120,7 +126,7 @@ export const CountrySelector = () => {
                                 <Text style={modalStyle.countriesCancelText}>Закрыть</Text>
                             </TouchableOpacity>
                         )}
-                    </View>
+                    </SafeAreaView>
                 </TouchableOpacity>
             </Modal>
         </View>

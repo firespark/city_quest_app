@@ -1,4 +1,5 @@
-import { View, Text, Image, TouchableOpacity } from 'react-native'
+import { View, Text, TouchableOpacity } from 'react-native'
+import { RemoteImage } from '../common/RemoteImage'
 
 import { mainStyle } from '../../styles/mainStyle'
 import { gameStyle } from '../../styles/gameStyle'
@@ -14,7 +15,7 @@ export const Sight = ({ setModal, title, image }) => {
                 }}
             >
                 <View style={gameStyle.sightImageWrapper}>
-                    <Image
+                    <RemoteImage
                         source={{ uri: image }}
                         style={gameStyle.sightImage}
                     />

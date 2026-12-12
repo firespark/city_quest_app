@@ -43,6 +43,7 @@ export const profileStyle = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
+        gap: 12,
         paddingVertical: 18,
         borderBottomWidth: 1,
         borderBottomColor: '#F1F5F9',
@@ -54,6 +55,7 @@ export const profileStyle = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         flex: 1,
+        minWidth: 0,
         justifyContent: 'flex-end',
     },
     profileNameRow: {
@@ -96,6 +98,7 @@ export const profileStyle = StyleSheet.create({
 
     profileUserName: {
         flex: 1,
+        minWidth: 0,
         fontSize: 28,
         fontWeight: '900',
         color: '#2C3E50',
@@ -107,6 +110,7 @@ export const profileStyle = StyleSheet.create({
         fontWeight: '500',
     },
     value: {
+        flexShrink: 1,
         fontSize: 16,
         color: '#2C3E50',
         fontWeight: '700',

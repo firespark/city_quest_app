@@ -85,7 +85,6 @@ export const questsStyle = StyleSheet.create({
         borderRadius: 12,
     },
     questImagePadding: {
-        paddingBottom: 15,
         paddingBottom: 8,
     },
     questImageContainer: {

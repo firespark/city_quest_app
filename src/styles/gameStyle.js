@@ -110,6 +110,10 @@ export const gameStyle = StyleSheet.create({
     },
 
     // Forms
+    answerForm: {
+        paddingTop: 24,
+        paddingBottom: 16,
+    },
     inputsContainer: {
         marginTop: 30,
         width: '100%',
@@ -140,6 +144,48 @@ export const gameStyle = StyleSheet.create({
     modeTextContainer: {
         flex: 1,
         justifyContent: 'center',
+    },
+    formatCard: {
+        padding: 0,
+    },
+    formatChoice: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        padding: 16,
+    },
+    formatControl: {
+        width: 22,
+        marginRight: 12,
+        alignItems: 'center',
+    },
+    formatRadio: {
+        marginRight: 0,
+    },
+    formatSettingsButton: {
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginRight: 8,
+    },
+    formatSettingsButtonActive: {
+        backgroundColor: '#E2E8F0',
+    },
+    questLocationSettings: {
+        flexDirection: 'column',
+        alignItems: 'stretch',
+        paddingVertical: 12,
+        gap: 4,
+    },
+    questLocationIntro: {
+        marginLeft: 34,
+    },
+    questLocationOption: {
+        minHeight: 44,
+        flexDirection: 'row',
+        alignItems: 'center',
     },
 
     // Titles and Texts
@@ -192,6 +238,30 @@ export const gameStyle = StyleSheet.create({
         textAlign: 'center',
         textTransform: 'uppercase',
         letterSpacing: 1,
+    },
+    mirroredHintText: {
+        fontSize: 144,
+        fontWeight: '700',
+        textAlign: 'center',
+        textTransform: 'none',
+        letterSpacing: 0,
+    },
+    mirroredHintMeasurement: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        opacity: 0,
+    },
+    mirroredHintWord: {
+        marginBottom: 12,
+        transform: [{ scaleX: -1 }],
+    },
+    finishAnswers: {
+        lineHeight: 32,
+        marginBottom: 0,
+    },
+    finishCard: {
+        paddingBottom: 24,
     },
     answerText: {
         fontSize: 13,
@@ -647,9 +717,6 @@ export const gameStyle = StyleSheet.create({
     },
     fullWidthImageBg: {
         width: '100%', paddingVertical: 10
-    },
-    fullWidthImageLoader: {
-        position: 'absolute', top: 0, left: 0, right: 0, height: 150, justifyContent: 'center', alignItems: 'center', zIndex: 10
     },
 
 });

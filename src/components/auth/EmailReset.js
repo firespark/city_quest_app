@@ -10,34 +10,30 @@ export const EmailReset = ({ setEmail, setTemplate, setError, setLoader }) => {
     const [input, setInput] = useState(null)
     const [errorStyle, setErrorStyle] = useState(false)
     const [agree, setAgree] = useState(true)
+    const [agreementError, setAgreementError] = useState(false)
 
     const checkEmail = async () => {
-        setLoader(true)
+        const email = input?.trim()
         setError(null)
-        setErrorStyle(false)
+        setErrorStyle(!email)
+        setAgreementError(!agree)
+        if (!agree || !email) return
 
-        if (!agree) {
-            setError('Не отмечена галочка согласия обработки персональных данных')
-            setLoader(false)
-        } else if (!input) {
-            setErrorStyle(true)
-            setLoader(false)
-        } else {
-            try {
-                const output = await Http.post(`${process.env.EXPO_PUBLIC_API_URL}/auth/sendPasswordReset`, { email: input })
-                if (output.success == 1) {
-                    setEmail(input)
-                    setTemplate('code')
-                } else {
-                    setErrorStyle(true)
-                    setError(output.error || 'Ошибка восстановления')
-                }
-            } catch (e) {
-                console.error('Error:', e);
-                setError('Возникли ошибки. Пожалуйста, сообщите разработчикам об этом')
-            } finally {
-                setLoader(false)
+        setLoader(true)
+        try {
+            const output = await Http.post(`${process.env.EXPO_PUBLIC_API_URL}/auth/sendPasswordReset`, { email })
+            if (output.success == 1) {
+                setEmail(email)
+                setTemplate('code')
+            } else {
+                setErrorStyle(true)
+                setError(output.error || 'Ошибка восстановления')
             }
+        } catch (e) {
+            console.error('Error:', e)
+            setError('Возникли ошибки. Пожалуйста, сообщите разработчикам об этом')
+        } finally {
+            setLoader(false)
         }
     }
 
@@ -54,6 +50,7 @@ export const EmailReset = ({ setEmail, setTemplate, setError, setLoader }) => {
                 autoCapitalize="none"
                 onChangeText={(value) => {
                     setErrorStyle(false)
+                    setError(null)
                     setInput(value)
                 }}
             />
@@ -67,7 +64,10 @@ export const EmailReset = ({ setEmail, setTemplate, setError, setLoader }) => {
             </TouchableOpacity>
 
             <View style={mainStyle.agreementWrapper}>
-                <Agreement agree={agree} setAgree={setAgree} />
+                <Agreement agree={agree} invalid={agreementError} setAgree={value => {
+                    setAgree(value)
+                    setAgreementError(false)
+                }} />
             </View>
         </View>
     )

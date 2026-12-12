@@ -12,8 +12,9 @@ import { Error } from '../components/common/Error'
 import { ConnectionError } from '../components/common/ConnectionError'
 
 import { MainContext } from '../context/mainContext'
+import { QuestLocationContext, defaultQuestLocationOptions, loadQuestLocationOptions } from '../context/QuestLocationContext'
 import { Http } from '../scripts/http'
-import { ARPrototypeScreen } from './ARPrototypeScreen'
+import { ARScreen } from './ARScreen'
 
 export const GameScreen = () => {
     const [loader, setLoader] = useState(true)
@@ -23,12 +24,19 @@ export const GameScreen = () => {
 
     const [modal, setModal] = useState(null)
     const [game, setGame] = useState([])
+    const [locationOptions, setLocationOptions] = useState(defaultQuestLocationOptions)
+    const parentModal = modal === 'full_task' && game.return_to_task ? `task${game.return_to_task}` : null
+    const closeModal = () => setModal(parentModal)
 
     useEffect(() => {
         if (modal) Keyboard.dismiss()
         const backAction = () => {
+            // На экране ошибки игровых окон нет: отдаём «назад» общему обработчику,
+            // иначе с экрана ошибки нельзя выйти.
+            if (error) return false
+
             if (modal) {
-                setModal(null)
+                closeModal()
             } else {
                 setModal('back')
             }
@@ -41,7 +49,7 @@ export const GameScreen = () => {
         );
 
         return () => backHandler.remove();
-    }, [modal]);
+    }, [modal, error, parentModal]);
 
     const fetchData = async () => {
         setError(null)
@@ -51,6 +59,10 @@ export const GameScreen = () => {
             const output = await Http.get(`${process.env.EXPO_PUBLIC_API_URL}/games/get/${questId}`, token)
 
             if (output.success == 1) {
+                const options = Number(output.data.step) > 0 && Number(output.data.format_id) === 1
+                    ? await loadQuestLocationOptions(questId)
+                    : defaultQuestLocationOptions
+                setLocationOptions(options)
                 setGame(output.data)
             } else {
                 if (output.error) {
@@ -119,29 +131,32 @@ export const GameScreen = () => {
     }
 
     return (
-        <View style={mainStyle.pageBackground}>
-            <GameTemplate
-                game={game}
-                setGame={setGame}
-                setModal={setModal}
-                nextGame={nextGame}
-                keyboardEnabled={!modal}
-            />
-            <Modal visible={!!modal} animationType="none" onRequestClose={() => setModal(null)}>
-                <SafeAreaView style={mainStyle.pageBackground} edges={['top', 'bottom']}>
-                    {modal === 'ar' ? (
-                        <ARPrototypeScreen point={game.ar_point} onClose={() => setModal(null)} />
-                    ) : modal ? (
-                        <ModalTemplate
-                            game={game}
-                            modal={modal}
-                            setModal={setModal}
-                            setGame={setGame}
-                            nextGame={nextGame}
-                        />
-                    ) : null}
-                </SafeAreaView>
-            </Modal>
-        </View>
+        <QuestLocationContext.Provider value={{ options: locationOptions, setOptions: setLocationOptions }}>
+            <View style={mainStyle.pageBackground}>
+                <GameTemplate
+                    game={game}
+                    setGame={setGame}
+                    setModal={setModal}
+                    nextGame={nextGame}
+                    keyboardEnabled={!modal}
+                />
+                <Modal visible={!!modal} animationType="none" onRequestClose={closeModal}>
+                    <SafeAreaView style={mainStyle.pageBackground} edges={['top', 'bottom']}>
+                        {modal === 'ar' ? (
+                            <ARScreen point={game.ar_point} onClose={closeModal} />
+                        ) : modal ? (
+                            <ModalTemplate
+                                game={game}
+                                modal={modal}
+                                onClose={closeModal}
+                                setModal={setModal}
+                                setGame={setGame}
+                                nextGame={nextGame}
+                            />
+                        ) : null}
+                    </SafeAreaView>
+                </Modal>
+            </View>
+        </QuestLocationContext.Provider>
     )
 }

@@ -1,6 +1,8 @@
+import { useContext } from 'react'
 import { View, ScrollView, KeyboardAvoidingView } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useKeyboardScroll } from '../../../hooks/useKeyboardScroll'
+import { QuestLocationContext } from '../../../context/QuestLocationContext'
 
 import { mainStyle } from '../../../styles/mainStyle'
 import { gameStyle } from '../../../styles/gameStyle'
@@ -9,39 +11,34 @@ import { ModalClose } from '../modal/ModalClose'
 
 import { ModalAnswer1 } from '../modal/ModalAnswer1'
 import { ModalAnswer2 } from '../modal/ModalAnswer2'
-import { ModalTask1 } from '../modal/ModalTask1'
-import { ModalTask2 } from '../modal/ModalTask2'
-import { ModalFullTask } from '../modal/ModalFullTask'
-import { ModalHint } from '../modal/ModalHint'
-import { ModalHintAlert } from '../modal/ModalHintAlert'
+import { ModalTask1 } from '../tasks/ModalTask1'
+import { ModalTask2 } from '../tasks/ModalTask2'
+import { ModalFullTask } from '../tasks/ModalFullTask'
+import { ModalHint } from '../hints/ModalHint'
+import { ModalHintAlert } from '../hints/ModalHintAlert'
 import { ModalSkipAlert } from '../modal/ModalSkipAlert'
 import { ModalBackAlert } from '../modal/ModalBackAlert'
 import { ModalProgress } from '../modal/ModalProgress'
+import { FinishExplanations } from '../finish/FinishExplanations'
 // import { ModalChangeFormatAlert } from '../modal/ModalChangeFormatAlert'
 
-export const ModalTemplate = ({ game, modal, setModal, setGame, nextGame }) => {
+export const ModalTemplate = ({ game, modal, onClose, setModal, setGame, nextGame }) => {
     const insets = useSafeAreaInsets()
     const keyboardScroll = useKeyboardScroll()
-
-    const handleClose = () => {
-        if (modal === 'image' && game.return_to_task) {
-            const taskName = 'task' + game.return_to_task;
-            setModal(taskName);
-        } else {
-            setModal(null);
-        }
-    }
+    const { options } = useContext(QuestLocationContext)
 
     let content = null
 
     switch (modal) {
         case 'answer1': {
-            const location = game.sight_latitude + ',' + game.sight_longitude
+            const { sight_latitude: latitude, sight_longitude: longitude } = game
+            const hasLocation = latitude != null && latitude !== '' && longitude != null && longitude !== ''
+            const location = options.showMap && hasLocation ? `${latitude},${longitude}` : null
             content =
                 <ModalAnswer1
                     title={game.sight_title}
                     image={game.sight_image}
-                    address={game.sight_address}
+                    address={options.showAddress ? game.sight_address : null}
                     location={location}
                     description={game.sight_content}
                     setModal={setModal}
@@ -84,6 +81,9 @@ export const ModalTemplate = ({ game, modal, setModal, setGame, nextGame }) => {
         case 'progress':
             content = <ModalProgress game={game} setGame={setGame} setModal={setModal} />
             break
+        case 'finishExplanations':
+            content = <FinishExplanations explanations={game.finish_explanations} />
+            break
         case 'hint1':
             content = <ModalHint game={game} task={1} />
             break
@@ -95,7 +95,7 @@ export const ModalTemplate = ({ game, modal, setModal, setGame, nextGame }) => {
     return (
         <KeyboardAvoidingView style={mainStyle.pageBackground} behavior="padding" keyboardVerticalOffset={insets.top}>
             <View style={gameStyle.modalTemplateHeader}>
-                <ModalClose setModal={handleClose} />
+                <ModalClose setModal={onClose} />
             </View>
 
             <ScrollView

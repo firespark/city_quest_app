@@ -1,4 +1,6 @@
 import { View, ScrollView } from 'react-native'
+import { KeyboardFormLayout } from '../components/common/KeyboardFormLayout'
+import { useKeyboardScroll } from '../hooks/useKeyboardScroll'
 
 import { mainStyle } from '../styles/mainStyle'
 import { headerStyle } from '../styles/headerStyle'
@@ -13,15 +15,17 @@ import { ContactsForm } from '../components/contacts/ContactsForm'
 import { Footer } from '../components/common/Footer'
 
 export const ContactsScreen = () => {
+    const keyboardScroll = useKeyboardScroll()
 
 	return (
-		<View style={mainStyle.pageBackground}>
+		<KeyboardFormLayout>
 			<View style={headerStyle.panelHeader}>
 				<Back />
 				<HeaderTitle title="Контакты" />
 				<Menu />
 			</View>
 			<ScrollView
+				{...keyboardScroll}
 				style={mainStyle.pageBackground}
 				keyboardShouldPersistTaps="handled"
 				keyboardDismissMode="interactive"
@@ -33,6 +37,6 @@ export const ContactsScreen = () => {
 				</View>
 			</ScrollView>
 			<Footer />
-		</View>
+		</KeyboardFormLayout>
 	)
 }

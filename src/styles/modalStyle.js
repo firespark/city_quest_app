@@ -1,6 +1,29 @@
 import { StyleSheet } from 'react-native'
 
 export const modalStyle = StyleSheet.create({
+    resetBackdrop: {
+        ...StyleSheet.absoluteFillObject,
+    },
+    resetKeyboardContainer: {
+        ...StyleSheet.absoluteFillObject,
+        justifyContent: 'flex-end',
+    },
+    resetAndroidSheet: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: 0,
+    },
+    resetSheet: {
+        paddingBottom: 16,
+    },
+    resetScroll: {
+        flexGrow: 0,
+        flexShrink: 1,
+    },
+    resetLoader: {
+        paddingVertical: 40,
+    },
     countriesWrapper: {
         padding: 10,
         paddingTop: 20,
@@ -63,6 +86,10 @@ export const modalStyle = StyleSheet.create({
         paddingBottom: 40,
         paddingTop: 15,
         maxHeight: '80%',
+    },
+    countriesList: {
+        flexGrow: 0,
+        flexShrink: 1,
     },
     countriesDragIndicator: {
         width: 40,

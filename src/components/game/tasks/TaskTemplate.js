@@ -1,6 +1,7 @@
 import { View, Text, Image, TouchableOpacity } from 'react-native'
-import { mainStyle } from '../../styles/mainStyle'
-import { gameStyle } from '../../styles/gameStyle'
+import { RemoteImage } from '../../common/RemoteImage'
+import { mainStyle } from '../../../styles/mainStyle'
+import { gameStyle } from '../../../styles/gameStyle'
 
 export const TaskTemplate = ({ tasks, game, setGame, setModal, taskNumber, isModal }) => {
 
@@ -56,7 +57,7 @@ export const TaskTemplate = ({ tasks, game, setGame, setModal, taskNumber, isMod
                                 gameStyle.taskImageThumbWrapper,
                                 isGrid && { flex: 1, aspectRatio: undefined }
                             ]}>
-                                <Image
+                                <RemoteImage
                                     source={{ uri: task.image }}
                                     style={[gameStyle.taskImageThumb]}
                                 />
@@ -85,7 +86,7 @@ export const TaskTemplate = ({ tasks, game, setGame, setModal, taskNumber, isMod
                         {!isTextOnlySingle && (
                             <View style={gameStyle.taskLoupeWrapper}>
                                 <Image
-                                    source={require('../../../assets/img/loupe.png')}
+                                    source={require('../../../../assets/img/loupe.png')}
                                     style={gameStyle.taskLoupe}
                                 />
                             </View>

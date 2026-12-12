@@ -8,7 +8,7 @@ import { Menu } from '../common/Menu'
 import { ProfileEmail } from '../profile/ProfileEmail'
 import { ProfileName } from '../profile/ProfileName'
 import { ProfilePassword } from '../profile/ProfilePassword'
-import { ProfileSuccess } from '../profile/ProfileSuccess'
+import { Notice } from '../common/Notice'
 import { Logout } from '../profile/Logout'
 export const SettingsTemplate = ({ user, setUser, setTemplate, success, setSuccess }) => {
     const isRegistered = !!(user.email || user.vk_id || user.yandex_id)
@@ -21,7 +21,7 @@ export const SettingsTemplate = ({ user, setUser, setTemplate, success, setSucce
             </View>
             <ScrollView style={mainStyle.flex} keyboardShouldPersistTaps="handled">
                 <View style={mainStyle.container}>
-                    {success && <ProfileSuccess text={success} />}
+                    {success && <Notice text={success} success style={mainStyle.mb15} />}
                     {isRegistered && (
                         <View style={profileStyle.card}>
                             {user.email != null && <ProfileEmail email={user.email} />}

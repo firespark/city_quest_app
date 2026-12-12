@@ -1,13 +1,13 @@
 import { useState, useContext } from 'react'
 import { View, Text, TouchableOpacity, Image, ActivityIndicator } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { gameStyle } from '../../styles/gameStyle'
-import { MainContext } from '../../context/mainContext'
-import { Http } from '../../scripts/http'
-import { BILLING_PRODUCTS } from '../../config/billing'
-import { RuStoreReactPay } from '../../libs/RuStoreReactPay'
+import { gameStyle } from '../../../styles/gameStyle'
+import { MainContext } from '../../../context/mainContext'
+import { Http } from '../../../scripts/http'
+import { BILLING_PRODUCTS } from '../../../config/billing'
+import { RuStoreReactPay } from '../../../libs/RuStoreReactPay'
 
-export const Hints = ({ canBuy = true, hints, showHint, setModal, setGame }) => {
+export const Hints = ({ canBuy = true, hints, showHint, setModal, setGame, onPurchaseError }) => {
     const { token, questId } = useContext(MainContext)
     const [loading, setLoading] = useState(false)
 
@@ -15,12 +15,12 @@ export const Hints = ({ canBuy = true, hints, showHint, setModal, setGame }) => 
 
     const buyHints = async () => {
         if (loading || !canBuy) return;
+        onPurchaseError(null);
         setLoading(true);
         try {
             const check = await RuStoreReactPay.getPurchaseAvailability();
             if (!check.availability) {
-                alert('Покупки временно недоступны: ' + check.cause);
-                setLoading(false);
+                onPurchaseError('Покупки временно недоступны');
                 return;
             }
 
@@ -42,12 +42,12 @@ export const Hints = ({ canBuy = true, hints, showHint, setModal, setGame }) => 
             if (output.success === 1) {
                 setGame(output.data);
             } else {
-                alert(output.error || 'Ошибка при выдаче товара на сервере');
+                onPurchaseError(output.error || 'Ошибка при выдаче товара на сервере');
             }
         } catch (e) {
             console.error('Ошибка покупки RuStore:', e);
             if (RuStoreReactPay.isRuStorePayError(e) && e.code === 'ProductPurchaseCancelled') return;
-            alert(e?.message || 'Не удалось завершить покупку. Попробуй ещё раз.');
+            onPurchaseError(e?.message || 'Не удалось завершить покупку. Попробуй ещё раз.');
         } finally {
             setLoading(false);
         }
@@ -61,7 +61,7 @@ export const Hints = ({ canBuy = true, hints, showHint, setModal, setGame }) => 
                     activeOpacity={0.7}
                     onPress={() => setModal('hint')}
                 >
-                    <Image source={require('../../../assets/img/hint.png')} style={gameStyle.hintIcon} />
+                    <Image source={require('../../../../assets/img/hint.png')} style={gameStyle.hintIcon} />
                     <Text style={gameStyle.hintTextActive}>{hints}</Text>
                 </TouchableOpacity>
             ) : (
@@ -77,7 +77,7 @@ export const Hints = ({ canBuy = true, hints, showHint, setModal, setGame }) => 
                         <ActivityIndicator size="small" color="#FFFFFF" style={{ paddingHorizontal: 10 }} />
                     ) : (
                         <>
-                            <Image source={require('../../../assets/img/hint-disabled.png')} style={gameStyle.hintIcon} />
+                            <Image source={require('../../../../assets/img/hint-disabled.png')} style={gameStyle.hintIcon} />
                             <Text style={gameStyle.hintTextDisabled}>{hints}</Text>
                             {hints === 0 && canBuy && (
                                 <View style={gameStyle.pillPremiumSign}>

@@ -1,4 +1,4 @@
-import { View, Text, ScrollView } from 'react-native'
+import { View, Text } from 'react-native'
 import { mainStyle } from '../../../styles/mainStyle'
 import FullWidthImage from '../../common/FullWidthImage'
 
@@ -9,7 +9,7 @@ export const ModalFullTask = ({ task }) => {
     const taskText = Array.isArray(task.text) ? task.text.join('\n').trim() : (task.text || '').trim();
 
     return (
-        <ScrollView style={mainStyle.mt20}>
+        <View style={mainStyle.mt20}>
 
             {task.image ? (
                 <View>
@@ -25,6 +25,6 @@ export const ModalFullTask = ({ task }) => {
                 </View>
             ) : null}
 
-        </ScrollView>
+        </View>
     )
 }

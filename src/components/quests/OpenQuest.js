@@ -1,5 +1,6 @@
 import { useContext } from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { RemoteImage } from '../common/RemoteImage';
 import { Ionicons } from '@expo/vector-icons';
 
 import { questsStyle } from '../../styles/questsStyle';
@@ -42,7 +43,7 @@ export const OpenQuest = ({ quest }) => {
             }}
         >
             <View style={questsStyle.imageContainer}>
-                <Image
+                <RemoteImage
                     source={{ uri: quest.quest_image }}
                     style={questsStyle.questImage}
                     resizeMode="cover"

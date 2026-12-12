@@ -1,7 +1,5 @@
 import { useState, useContext, useEffect } from 'react'
-import { View } from 'react-native'
-
-import { mainStyle } from '../styles/mainStyle'
+import { KeyboardFormLayout } from '../components/common/KeyboardFormLayout'
 
 import { EditTemplate } from '../components/profile/EditTemplate'
 import { SettingsTemplate } from '../components/profile/SettingsTemplate'
@@ -83,7 +81,7 @@ export const ProfileSettingsScreen = () => {
 
 
     return (
-        <View style={mainStyle.pageBackground}>
+        <KeyboardFormLayout enabled={Boolean(template)}>
             {
                 (template) ?
                     <EditTemplate
@@ -103,6 +101,6 @@ export const ProfileSettingsScreen = () => {
                     />
             }
             <Footer />
-        </View>
+        </KeyboardFormLayout>
     )
 }

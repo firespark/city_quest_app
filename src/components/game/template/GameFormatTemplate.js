@@ -5,18 +5,22 @@ import { mainStyle } from '../../../styles/mainStyle'
 import { gameStyle } from '../../../styles/gameStyle'
 
 import { GameFormat } from '../GameFormat'
+import { QuestLocationSettings } from '../QuestLocationSettings'
 
 import { Loader } from '../../common/Loader'
 import { Error } from '../../common/Error'
 
 import { MainContext } from '../../../context/mainContext'
+import { QuestLocationContext, saveQuestLocationOptions } from '../../../context/QuestLocationContext'
 import { Http } from '../../../scripts/http'
 import { optionEnabled } from '../../../scripts/questOptions'
 
 export const GameFormatTemplate = ({ game, setGame }) => {
 
     const { questId, token } = useContext(MainContext)
+    const { options, setOptions } = useContext(QuestLocationContext)
     const [selectedId, setSelectedId] = useState(1);
+    const [settingsExpanded, setSettingsExpanded] = useState(false)
 
     const [loader, setLoader] = useState(false)
     const [error, setError] = useState(null)
@@ -25,6 +29,7 @@ export const GameFormatTemplate = ({ game, setGame }) => {
         setError(null)
         setLoader(true)
         try {
+            if (selectedId === 1) await saveQuestLocationOptions(questId, options)
             const postdata = { format_id: selectedId }
             const output = await Http.post(`${process.env.EXPO_PUBLIC_API_URL}/games/setFormat/${questId}`, postdata, token)
 
@@ -53,6 +58,9 @@ export const GameFormatTemplate = ({ game, setGame }) => {
                 tourEnabled={optionEnabled(game?.tour_enabled)}
                 selectedId={selectedId}
                 setSelectedId={setSelectedId}
+                settingsExpanded={settingsExpanded}
+                onToggleSettings={() => setSettingsExpanded(expanded => !expanded)}
+                questSettings={<QuestLocationSettings options={options} onChange={setOptions} />}
             />
 
             {error && <View><Error text={error} /></View>}

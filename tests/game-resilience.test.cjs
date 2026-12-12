@@ -247,6 +247,7 @@ test('local errors only restart on explicit user action, while validation messag
     const { Error: ErrorMessage } = load('src/components/common/Error.js', {
         'react/jsx-runtime': runtime, 'react-native': { View: 'View', Text: 'Text', TouchableOpacity: 'Button' },
         '../../styles/mainStyle': styles, '../../scripts/appRecovery': recovery,
+        './Notice': { Notice: 'Notice' },
     })
     const critical = ErrorMessage({ text: 'Forbidden' })
     assert.equal(restarts, 0)
@@ -257,6 +258,17 @@ test('local errors only restart on explicit user action, while validation messag
     assert.equal(retries, 1)
     assert.equal(restarts, 1)
     assert.equal(nodesOfType(ErrorMessage({ text: 'Неверный ответ' }), 'Button').length, 0)
+    assert.equal(nodesOfType(critical, 'Notice')[0].props.text, 'Forbidden')
+})
+
+test('back from a signed-in profile skips the authentication and password recovery screens', () => {
+    const types = load('src/context/types.js')
+    const { mainReducer } = load('src/context/mainReducer.js', { './types': types })
+    const { CHANGE_SCREEN, PREVIOUS_SCREEN, MAIN_SCREEN, PROFILE_SCREEN, AUTH_SCREEN, PASSWORDRESET_SCREEN } = types
+    const state = { screens: [MAIN_SCREEN, PROFILE_SCREEN, AUTH_SCREEN, PASSWORDRESET_SCREEN] }
+    const profile = mainReducer(state, { type: CHANGE_SCREEN, screen: PROFILE_SCREEN })
+    assert.deepEqual(profile.screens, [MAIN_SCREEN, PROFILE_SCREEN])
+    assert.deepEqual(mainReducer(profile, { type: PREVIOUS_SCREEN }).screens, [MAIN_SCREEN])
 })
 
 const { getAnswerValues, splitAnswerInput } = load('src/scripts/answerInput.js')
@@ -293,9 +305,42 @@ test('answer form actually focuses the next native input after a space', () => {
 test('excursion can be hidden independently of the ordinary quest option', () => {
     const { GameFormat } = load('src/components/game/GameFormat.js', { 'react/jsx-runtime': runtime,
         'react-native': { View: 'View', Text: 'Text', TouchableOpacity: 'Button' },
+        '@expo/vector-icons': { Ionicons: 'Icon' },
         '../../styles/mainStyle': styles, '../../styles/gameStyle': styles })
     const tree = GameFormat({ selectedId: 1, setSelectedId: () => {}, tourEnabled: false })
     assert.equal(elements(tree, node => node.type === 'Button').length, 1)
+})
+
+test('the quest settings gear opens independently and the checkboxes can be unchecked separately', () => {
+    const mocks = {
+        'react/jsx-runtime': runtime,
+        'react-native': { View: 'View', Text: 'Text', TouchableOpacity: 'Button' },
+        '@expo/vector-icons': { Ionicons: 'Icon' },
+        '../../styles/mainStyle': { mainStyle: { radioOuter: {}, radioOuterActive: {} } },
+        '../../styles/gameStyle': { gameStyle: { modeTitleActive: {} } },
+    }
+    const { GameFormat } = load('src/components/game/GameFormat.js', mocks)
+    const { QuestLocationSettings } = load('src/components/game/QuestLocationSettings.js', mocks)
+    let selectedId = 1, settingsExpanded = false
+    let options = { showMap: true, showAddress: true }
+    const render = () => GameFormat({
+        selectedId, setSelectedId: value => { selectedId = value },
+        settingsExpanded, onToggleSettings: () => { settingsExpanded = !settingsExpanded },
+        questSettings: QuestLocationSettings({ options, onChange: update => { options = update(options) } }),
+    })
+    const gear = () => elements(render(), node => node.props.accessibilityLabel === 'Настройки квеста')
+    const checkboxes = () => elements(render(), node => node.props.accessibilityRole === 'checkbox')
+    assert.equal(checkboxes().length, 0)
+    gear()[0].props.onPress()
+    assert.equal(selectedId, 1)
+    assert.deepEqual(checkboxes().map(node => node.props.accessibilityState.checked), [true, true])
+    checkboxes()[0].props.onPress()
+    assert.deepEqual(checkboxes().map(node => node.props.accessibilityState.checked), [false, true])
+    checkboxes()[1].props.onPress()
+    assert.deepEqual(checkboxes().map(node => node.props.accessibilityState.checked), [false, false])
+    elements(render(), node => node.props.accessibilityRole === 'radio')[1].props.onPress()
+    assert.equal(gear().length, 0)
+    assert.equal(checkboxes().length, 0)
 })
 
 test('zero-balance extras cannot be purchased when disabled, but existing stock can still be used', async () => {
@@ -312,7 +357,11 @@ test('zero-balance extras cannot be purchased when disabled, but existing stock 
             '../../libs/RuStoreReactPay': { RuStoreReactPay: { getPurchaseAvailability: async () => { purchases++; return { availability: true } } } },
         }
         for (const image of ['hint', 'hint-disabled', 'skip', 'skip-disabled']) mocks['../../../assets/img/' + image + '.png'] = 1
-        const Control = load('src/components/game/' + name + '.js', mocks)[name]
+        const controlPath = 'src/components/game/' + (name === 'Hints' ? 'hints/Hints.js' : 'Skips.js')
+        const controlMocks = name === 'Hints'
+            ? Object.fromEntries(Object.entries(mocks).map(([key, value]) => [key.startsWith('../') ? '../' + key : key, value]))
+            : mocks
+        const Control = load(controlPath, controlMocks)[name]
         const props = { [lower]: 0, ['show' + name.slice(0, -1)]: false, canBuy: false, setModal: value => { modal = value } }
         const tree = Control(props)
         const button = elements(tree, node => node.type === 'Button')[0]
@@ -329,14 +378,14 @@ test('zero-balance extras cannot be purchased when disabled, but existing stock 
 
 test('finish button opens the current quest city list without a completion request', () => {
     const events = []
-    const { FinishButton } = load('src/components/game/FinishButton.js', {
+    const { FinishButton } = load('src/components/game/finish/FinishButton.js', {
         react: { useContext: () => ({
             setCityData: city => events.push(city), changeScreen: screen => events.push(screen),
             questScreenCleanup: () => events.push('cleanup'),
         }) },
         'react/jsx-runtime': runtime, 'react-native': { View: 'View', Text: 'Text', TouchableOpacity: 'Button' },
-        '../../context/mainContext': { MainContext: {} }, '../../context/types': { QUESTS_SCREEN: 'QUESTS' },
-        '../../styles/mainStyle': styles,
+        '../../../context/mainContext': { MainContext: {} }, '../../../context/types': { QUESTS_SCREEN: 'QUESTS' },
+        '../../../styles/mainStyle': styles,
     })
     elements(FinishButton({ game: { quest_city_id: 27, quest_city: 'Тбилиси' } }), node => node.type === 'Button')[0].props.onPress()
     assert.deepEqual(events, [{ id: 27, title: 'Тбилиси' }, 'QUESTS', 'cleanup'])
@@ -346,7 +395,7 @@ test('confirming a hint immediately opens the corresponding hint without scrolli
     for (const status of [0, '0', 1, '1']) {
         const events = [], requests = []
         const data = { status, hints_number: 2, sight_hint1: { text: ['Первая подсказка'] }, sight_hint2: { text: ['Вторая подсказка'] } }
-        const { ModalHintAlert } = load('src/components/game/modal/ModalHintAlert.js', {
+        const { ModalHintAlert } = load('src/components/game/hints/ModalHintAlert.js', {
             react: { useState: initial => [initial, () => {}], useContext: () => ({
                 questId: 7, token: 'test-token', scrollViewRef: { current: { scrollToEnd: () => events.push('scroll') } },
             }) },
@@ -368,7 +417,7 @@ test('confirming a hint immediately opens the corresponding hint without scrolli
 test('a failed hint request keeps the confirmation open without changing the game', async () => {
     for (const error of ['connection_error', 'Подсказок больше нет.']) {
         const events = [], state = []
-        const { ModalHintAlert } = load('src/components/game/modal/ModalHintAlert.js', {
+        const { ModalHintAlert } = load('src/components/game/hints/ModalHintAlert.js', {
             react: { useState: initial => [initial, value => state.push(value)], useContext: () => ({ questId: 7, token: 'test-token' }) },
             'react/jsx-runtime': runtime, 'react-native': { View: 'View', Text: 'Text', TouchableOpacity: 'Button' },
             '../../../styles/mainStyle': styles, '../../../styles/gameStyle': styles,
@@ -386,14 +435,14 @@ test('a failed hint request keeps the confirmation open without changing the gam
 test('the used hint button can still reopen the same hint without a new request', () => {
     for (const answerNumber of [1, 2]) {
         let modal
-        const { TaskAnswerForm } = load('src/components/game/TaskAnswerForm.js', {
+        const { TaskAnswerForm } = load('src/components/game/tasks/TaskAnswerForm.js', {
             react: { useContext: () => ({ answersState: {}, setAnswersState: () => {} }) },
             'react/jsx-runtime': runtime,
             'react-native': { View: 'View', Text: 'Text', TextInput: 'Input', TouchableOpacity: 'Button', Image: 'Image' },
-            '../../styles/gameStyle': styles,
-            '../../context/mainContext': { MainContext: {} },
-            '../../scripts/http': { Http: { post: () => { throw new Error('Reopening must not consume another hint') } } },
-            './AnswerForm': { AnswerForm: 'AnswerForm' }, '../../../assets/img/hint.png': 1,
+            '../../../styles/gameStyle': styles,
+            '../../../context/mainContext': { MainContext: {} },
+            '../../../scripts/http': { Http: { post: () => { throw new Error('Reopening must not consume another hint') } } },
+            '../AnswerForm': { AnswerForm: 'AnswerForm' }, '../../../../assets/img/hint.png': 1,
         })
         const tree = TaskAnswerForm({ game: { inputs1: 1, inputs2: 1, ['sight_hint' + answerNumber]: { text: ['Подсказка'] } },
             answerNumber, setModal: value => { modal = value } })

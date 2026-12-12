@@ -58,6 +58,8 @@ export const NewPassword = ({ email, code, setError, changeScreen, setLoader, to
 
                 if (login.success == 1) {
                     changeScreen(PROFILE_SCREEN)
+                } else {
+                    setError('Пароль сохранён. Войди с новым паролем.')
                 }
             }
             else {
@@ -90,7 +92,12 @@ export const NewPassword = ({ email, code, setError, changeScreen, setLoader, to
                     secureTextEntry={!showPassword}
                     style={[mainStyle.input, style, authStyle.eyePadding]}
                     placeholderTextColor={'#BDC3C7'}
-                    onChangeText={(value) => setInput(value)}
+                    onChangeText={value => {
+                        setInput(value)
+                        setStyle(null)
+                        setConfirmStyle(null)
+                        setError(null)
+                    }}
                     autoCapitalize="none"
                 />
                 <TouchableOpacity
@@ -108,7 +115,12 @@ export const NewPassword = ({ email, code, setError, changeScreen, setLoader, to
                     secureTextEntry={!showConfirmPassword}
                     style={[mainStyle.input, confirmStyle, authStyle.eyePadding]}
                     placeholderTextColor={'#BDC3C7'}
-                    onChangeText={(value) => setConfirmInput(value)}
+                    onChangeText={value => {
+                        setConfirmInput(value)
+                        setStyle(null)
+                        setConfirmStyle(null)
+                        setError(null)
+                    }}
                     autoCapitalize="none"
                 />
                 <TouchableOpacity

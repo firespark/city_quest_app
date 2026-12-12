@@ -2,10 +2,11 @@ import { useState, useEffect, useContext } from 'react'
 
 import { mainStyle } from '../../styles/mainStyle'
 
-import { View, Text } from 'react-native'
+import { View } from 'react-native'
 import { PopularCity } from './PopularCity'
 
 import { Loader } from '../common/Loader'
+import { Notice } from '../common/Notice'
 import { ConnectionError } from '../common/ConnectionError'
 
 import { Http } from '../../scripts/http'
@@ -59,11 +60,7 @@ export const PopularCities = () => {
         return <ConnectionError onRetry={fetchData} />
     }
     if (error) {
-        return (
-            <View style={mainStyle.mb20}>
-                <Text style={mainStyle.errorText}>{error}</Text>
-            </View>
-        )
+        return <Notice text={error} style={mainStyle.mb20} />
     }
 
     return (

@@ -1,4 +1,5 @@
-import { View, Image } from 'react-native'
+import { View } from 'react-native'
+import { RemoteImage } from '../common/RemoteImage'
 
 import { questsStyle } from '../../styles/questsStyle'
 
@@ -7,7 +8,7 @@ import { StatusBadge, AccessBadge } from './QuestBadges'
 export const QuestImage = ({ data }) => {
     return (
         <View style={questsStyle.questImageWrapper}>
-            <Image
+            <RemoteImage
                 source={{ uri: data.image }}
                 style={questsStyle.questHeroImage}
             />

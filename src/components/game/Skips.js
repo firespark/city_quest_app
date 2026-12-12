@@ -7,7 +7,7 @@ import { Http } from '../../scripts/http'
 import { BILLING_PRODUCTS } from '../../config/billing'
 import { RuStoreReactPay } from '../../libs/RuStoreReactPay'
 
-export const Skips = ({ canBuy = true, skips, showSkip, setModal, setGame }) => {
+export const Skips = ({ canBuy = true, skips, showSkip, setModal, setGame, onPurchaseError }) => {
     const { token, questId } = useContext(MainContext)
     const [loading, setLoading] = useState(false)
 
@@ -15,12 +15,12 @@ export const Skips = ({ canBuy = true, skips, showSkip, setModal, setGame }) => 
 
     const buySkips = async () => {
         if (loading || !canBuy) return;
+        onPurchaseError(null);
         setLoading(true);
         try {
             const check = await RuStoreReactPay.getPurchaseAvailability();
             if (!check.availability) {
-                alert('Покупки временно недоступны: ' + check.cause);
-                setLoading(false);
+                onPurchaseError('Покупки временно недоступны');
                 return;
             }
 
@@ -43,12 +43,12 @@ export const Skips = ({ canBuy = true, skips, showSkip, setModal, setGame }) => 
             if (output.success === 1) {
                 setGame(output.data);
             } else {
-                alert(output.error || 'Ошибка при выдаче товара на сервере');
+                onPurchaseError(output.error || 'Ошибка при выдаче товара на сервере');
             }
         } catch (e) {
             console.error('Ошибка покупки RuStore:', e);
             if (RuStoreReactPay.isRuStorePayError(e) && e.code === 'ProductPurchaseCancelled') return;
-            alert(e?.message || 'Не удалось завершить покупку. Попробуй ещё раз.');
+            onPurchaseError(e?.message || 'Не удалось завершить покупку. Попробуй ещё раз.');
         } finally {
             setLoading(false);
         }
