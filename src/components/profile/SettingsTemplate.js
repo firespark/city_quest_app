@@ -5,13 +5,15 @@ import { profileStyle } from '../../styles/profileStyle'
 import { Back } from '../common/Back'
 import { HeaderTitle } from '../common/HeaderTitle'
 import { Menu } from '../common/Menu'
-import { ProfileEmail } from '../profile/ProfileEmail'
-import { ProfileName } from '../profile/ProfileName'
-import { ProfilePassword } from '../profile/ProfilePassword'
+import { ProfileField } from './ProfileField'
 import { Notice } from '../common/Notice'
 import { Logout } from '../profile/Logout'
-export const SettingsTemplate = ({ user, setUser, setTemplate, success, setSuccess }) => {
+export const SettingsTemplate = ({ user, setTemplate, success, setSuccess }) => {
     const isRegistered = !!(user.email || user.vk_id || user.yandex_id)
+    const edit = field => {
+        setSuccess(null)
+        setTemplate(field)
+    }
     return (
         <View style={mainStyle.flex}>
             <View style={[mainStyle.panelRow, headerStyle.panelHeader]}>
@@ -24,10 +26,10 @@ export const SettingsTemplate = ({ user, setUser, setTemplate, success, setSucce
                     {success && <Notice text={success} success style={mainStyle.mb15} />}
                     {isRegistered && (
                         <View style={profileStyle.card}>
-                            {user.email != null && <ProfileEmail email={user.email} />}
-                            <ProfileName name={user.name} setTemplate={setTemplate} setSuccess={setSuccess} />
+                            {user.email != null && <ProfileField label="Email" value={user.email} />}
+                            <ProfileField label="Имя" value={user.name} onEdit={() => edit('name')} />
                             {user.email != null && (
-                                <ProfilePassword setTemplate={setTemplate} setSuccess={setSuccess} />
+                                <ProfileField label="Пароль" value="••••••••" onEdit={() => edit('password')} />
                             )}
                         </View>
                     )}

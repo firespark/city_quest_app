@@ -187,6 +187,10 @@ export const gameStyle = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
     },
+    questLocationCheckbox: {
+        width: 18,
+        height: 18,
+    },
 
     // Titles and Texts
     gameMainTitle: {

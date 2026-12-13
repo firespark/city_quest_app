@@ -39,24 +39,18 @@ export const profileStyle = StyleSheet.create({
         backgroundColor: '#FFFFFF',
     },
 
-    row: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        gap: 12,
+    field: {
+        gap: 6,
         paddingVertical: 18,
         borderBottomWidth: 1,
         borderBottomColor: '#F1F5F9',
     },
-    rowLast: {
-        borderBottomWidth: 0,
-    },
-    valueBlock: {
+    fieldHeader: {
         flexDirection: 'row',
+        flexWrap: 'wrap',
         alignItems: 'center',
-        flex: 1,
-        minWidth: 0,
-        justifyContent: 'flex-end',
+        justifyContent: 'space-between',
+        gap: 8,
     },
     profileNameRow: {
         flexDirection: 'row',
@@ -109,13 +103,11 @@ export const profileStyle = StyleSheet.create({
         color: '#5A6A7A',
         fontWeight: '500',
     },
-    value: {
-        flexShrink: 1,
+    fieldValue: {
         fontSize: 16,
+        lineHeight: 24,
         color: '#2C3E50',
         fontWeight: '700',
-        marginRight: 10,
-        textAlign: 'right',
     },
     actionText: {
         fontSize: 14,

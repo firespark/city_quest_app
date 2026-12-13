@@ -14,11 +14,14 @@ import { ConnectionError } from '../components/common/ConnectionError'
 import { MainContext } from '../context/mainContext'
 import { QuestLocationContext, defaultQuestLocationOptions, loadQuestLocationOptions } from '../context/QuestLocationContext'
 import { Http } from '../scripts/http'
+import { isLastTourSight } from '../scripts/tourProgress'
 import { ARScreen } from './ARScreen'
 
 export const GameScreen = () => {
     const [loader, setLoader] = useState(true)
     const [error, setError] = useState(null)
+    const [finishError, setFinishError] = useState(null)
+    const [finishing, setFinishing] = useState(false)
 
     const { questId, token, setAnswersState } = useContext(MainContext)
 
@@ -53,6 +56,7 @@ export const GameScreen = () => {
 
     const fetchData = async () => {
         setError(null)
+        setFinishError(null)
         setLoader(true)
 
         try {
@@ -84,13 +88,17 @@ export const GameScreen = () => {
     }, [])
 
     const nextGame = async () => {
+        if (finishing) return
+        const finishingTour = isLastTourSight(game)
         setAnswersState([]);
         setError(null)
-        setLoader(true)
+        setFinishError(null)
+        if (finishingTour) setFinishing(true)
+        else setLoader(true)
 
         let method = null
 
-        if (game.is_level) {
+        if (Number(game.is_level)) {
             const level = Array.isArray(game.step_numbers)
                 ? game.step_numbers.find(step => step > Number(game.step)) ?? Number(game.step) + 1
                 : Number(game.step) + 1
@@ -100,10 +108,22 @@ export const GameScreen = () => {
         }
 
         try {
-            const output = await Http.get(method, token)
+            let output = finishingTour
+                ? await Http.post(method, { step: Number(game.step) }, token)
+                : await Http.get(method, token)
+            // A separately deployed API may still expose next as GET only.
+            if (finishingTour && output.success != 1 && [404, 405].includes(Number(output.status))) {
+                output = await Http.get(method, token)
+            }
 
             if (output.success == 1) {
-                setGame(output.data)
+                if (finishingTour && ![true, 1, '1'].includes(output.data?.finish)) {
+                    setFinishError('Сервер не подтвердил завершение экскурсии. Попробуй ещё раз.')
+                } else {
+                    setGame(output.data)
+                }
+            } else if (finishingTour) {
+                setFinishError(output.error || 'Не удалось завершить экскурсию. Попробуй ещё раз.')
             } else {
                 if (output.error) {
                     setError(output.error)
@@ -113,9 +133,14 @@ export const GameScreen = () => {
             }
         } catch (e) {
             console.error('Error:', e)
-            setError('Возникли ошибки. Пожалуйста, сообщите разработчикам об этом')
+            if (finishingTour) {
+                setFinishError('Не удалось завершить экскурсию. Попробуй ещё раз.')
+            } else {
+                setError('Возникли ошибки. Пожалуйста, сообщите разработчикам об этом')
+            }
         } finally {
-            setLoader(false)
+            if (finishingTour) setFinishing(false)
+            else setLoader(false)
         }
     }
 
@@ -138,6 +163,8 @@ export const GameScreen = () => {
                     setGame={setGame}
                     setModal={setModal}
                     nextGame={nextGame}
+                    finishError={finishError}
+                    finishing={finishing}
                     keyboardEnabled={!modal}
                 />
                 <Modal visible={!!modal} animationType="none" onRequestClose={closeModal}>

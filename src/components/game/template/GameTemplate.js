@@ -19,7 +19,7 @@ import { mainStyle } from '../../../styles/mainStyle'
 import { headerStyle } from '../../../styles/headerStyle'
 import { optionEnabled } from '../../../scripts/questOptions'
 
-export const GameTemplate = ({ game, setGame, setModal, nextGame, keyboardEnabled = true }) => {
+export const GameTemplate = ({ game, setGame, setModal, nextGame, finishError, finishing, keyboardEnabled = true }) => {
     const insets = useSafeAreaInsets()
     const keyboardScroll = useKeyboardScroll(keyboardEnabled)
     const [purchaseError, setPurchaseError] = useState(null)
@@ -34,6 +34,8 @@ export const GameTemplate = ({ game, setGame, setModal, nextGame, keyboardEnable
             setGame={setGame}
             setModal={setModal}
             nextGame={nextGame}
+            finishError={finishError}
+            finishing={finishing}
         />
     ) : (
         <PlayTemplate

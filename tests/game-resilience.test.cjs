@@ -272,6 +272,50 @@ test('back from a signed-in profile skips the authentication and password recove
 })
 
 const { getAnswerValues, splitAnswerInput } = load('src/scripts/answerInput.js')
+
+test('an invalid consent checkbox displays an outline and still toggles', () => {
+    const mainStyle = { checkbox: 'square', checkboxChecked: 'checked', checkboxError: 'error-outline' }
+    const common = {
+        'react/jsx-runtime': runtime,
+        'react-native': { Text: 'Text', View: 'View', TouchableOpacity: 'Button' },
+        '../../styles/mainStyle': { mainStyle },
+    }
+    const { Agreement } = load('src/components/auth/Agreement.js', {
+        ...common, '../../styles/authStyle': { authStyle: { agreementCheckbox: 'agreement-size' } },
+    })
+    let agreed = false
+    const control = Agreement({ agree: agreed, setAgree: value => { agreed = value }, invalid: true })
+    assert.deepEqual(control.props.children[0].props.style, ['square', 'agreement-size', false, 'error-outline'])
+    assert.equal(control.props.children[0].props.children, false)
+    control.props.onPress()
+    assert.equal(agreed, true)
+})
+
+test('long profile values have their own row, and success reuses the matched-answer tint', () => {
+    const common = {
+        'react/jsx-runtime': runtime, 'react-native': { Text: 'Text', View: 'View', TouchableOpacity: 'Button' },
+    }
+    const { ProfileField } = load('src/components/profile/ProfileField.js', {
+        ...common, '../../styles/profileStyle': { profileStyle: {} },
+    })
+    const name = 'Александра ' + 'ОченьДлиннаяФамилия'.repeat(4)
+    const edited = () => {}
+    for (const [label, value, onEdit] of [['Имя', name, edited], ['Email', 'account'.repeat(20) + '@example.test', null]]) {
+        const [header, text] = ProfileField({ label, value, onEdit }).props.children
+        assert.equal(text.props.numberOfLines, undefined)
+        assert.equal(text.props.selectable, true)
+        assert.equal(text.props.children, value)
+        assert.deepEqual(elements(header, node => node.type === 'Button').map(node => node.props.onPress), onEdit ? [onEdit] : [])
+    }
+
+    const inputCorrect = { backgroundColor: 'game tint' }
+    const { Notice } = load('src/components/common/Notice.js', {
+        ...common, '@expo/vector-icons': { Ionicons: 'Icon' },
+        '../../styles/mainStyle': { mainStyle: { inputCorrect } },
+        '../../styles/gameStyle': { gameStyle: {} },
+    })
+    assert.ok(Notice({ text: 'Изменения сохранены', success: true }).props.style.includes(inputCorrect))
+})
 test('spaces and pasted phrases advance and distribute words without joining them', () => {
     assert.deepEqual(splitAnswerInput('кот ', 0, 2, {}), { answers: { 0: 'кот' }, focusIndex: 1 })
     assert.deepEqual(splitAnswerInput('кот дом', 0, 3, {}), { answers: { 0: 'кот', 1: 'дом' }, focusIndex: 1 })

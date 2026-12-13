@@ -19,6 +19,11 @@ export const authStyle = StyleSheet.create({
         width: '100%',
         paddingHorizontal: 0,
     },
+    agreementCheckbox: {
+        width: 22,
+        height: 22,
+        marginRight: 12,
+    },
     socialContainer: {
         marginTop: 30,
         width: '100%',

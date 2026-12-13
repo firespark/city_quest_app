@@ -1,5 +1,6 @@
 import { View, Text, TouchableOpacity, Linking } from 'react-native'
 import { RemoteImage } from '../../common/RemoteImage'
+import { Notice } from '../../common/Notice'
 import { Ionicons } from '@expo/vector-icons'
 
 import { mainStyle } from '../../../styles/mainStyle'
@@ -11,10 +12,10 @@ import { ProgressBar } from '../ProgressBar'
 import { NextGame } from '../NextGame'
 
 import { FormattedContent } from '../../common/FormattedContent'
+import { isLastTourSight } from '../../../scripts/tourProgress'
 
-export const TourTemplate = ({ game, setGame, setModal, nextGame }) => {
+export const TourTemplate = ({ game, setGame, setModal, nextGame, finishError, finishing }) => {
     const location = game.sight_latitude + ',' + game.sight_longitude
-    const isLastSight = Number(game.step) === Number(game.step_numbers?.at(-1))
 
     return (
         <View style={gameStyle.playTemplateContainer}>
@@ -80,9 +81,11 @@ export const TourTemplate = ({ game, setGame, setModal, nextGame }) => {
             ) : null}
 
             <View style={mainStyle.mt15}>
+                {finishError && <Notice text={finishError} />}
                 <NextGame
                     nextGame={nextGame}
-                    label={isLastSight && !game.is_level ? 'Завершить экскурсию' : undefined}
+                    label={isLastTourSight(game) ? 'Завершить экскурсию' : undefined}
+                    disabled={finishing}
                 />
             </View>
 

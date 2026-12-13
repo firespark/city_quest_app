@@ -730,11 +730,13 @@ test('quest options restore independently for each quest with both visible by de
     assert.deepEqual(await loadQuestLocationOptions(17), defaultLocationOptions)
 })
 
-test('closing AR or enlarged task images returns to the parent without reloading the game', async () => {
+test('returning from game modals preserves progress and a failed tour finish can be retried', async () => {
     const game = { ar_point: AR_POINT_FIXTURE, status: 1, step: 1, format_id: 1 }
     const savedOptions = { showMap: false, showAddress: true }
     const slots = [], effects = []
     let cursor = 0, pending = [], back, requests = 0, answerResets = 0
+    const finishRequests = []
+    let finishRequest
     const react = {
         useContext: () => ({ questId: 1, token: 'test', setAnswersState: () => { answerResets++ } }),
         useState: initial => {
@@ -765,7 +767,14 @@ test('closing AR or enlarged task images returns to the parent without reloading
             QuestLocationContext: { Provider: 'LocationOptions' }, defaultQuestLocationOptions: defaultLocationOptions,
             loadQuestLocationOptions: async () => savedOptions,
         },
-        '../scripts/http': { Http: { get: async () => { requests++; return { success: 1, data: game } } } },
+        '../scripts/http': { Http: {
+            get: async () => { requests++; return { success: 1, data: game } },
+            post: (url, data) => {
+                finishRequests.push({ url, data })
+                return new Promise(resolve => { finishRequest = resolve })
+            },
+        } },
+        '../scripts/tourProgress': load('src/scripts/tourProgress.js'),
         './ARScreen': { ARScreen: 'AR' },
     })
     const render = () => {
@@ -813,6 +822,29 @@ test('closing AR or enlarged task images returns to the parent without reloading
     }
     assert.equal(requests, 1)
     assert.equal(answerResets, 0)
+
+    const tour = { format_id: '2', step: '24', step_total: 24, step_numbers: [1, 12, 24], is_level: '0', finish: false }
+    const findGame = root => findElement(root, node => node.type === 'Game').props
+    findGame(tree).setGame(tour)
+    const firstAttempt = findGame(render()).nextGame()
+    assert.equal(findGame(render()).finishing, true)
+    assert.equal(findGame(render()).game, tour)
+    finishRequest({ success: 1, data: { ...tour, finish_question: { answers: ['загадка'] } } })
+    await firstAttempt
+    assert.equal(findGame(render()).game, tour)
+    assert.match(findGame(render()).finishError, /Сервер не подтвердил/)
+
+    const secondAttempt = findGame(render()).nextGame()
+    finishRequest({ success: 1, data: { ...tour, finish: true } })
+    await secondAttempt
+    assert.equal(findGame(render()).game.finish, true)
+    assert.equal(findGame(render()).finishError, null)
+    assert.equal(findGame(render()).finishing, false)
+    assert.equal(finishRequests.length, 2)
+    for (const { url, data } of finishRequests) {
+        assert.ok(url.endsWith('/games/next/1'))
+        assert.deepEqual(data, { step: 24 })
+    }
     effects.forEach(effect => effect.cleanup?.())
 })
 

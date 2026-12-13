@@ -419,8 +419,6 @@ export const mainStyle = StyleSheet.create({
 		paddingVertical: 10,
 	},
 	noticeText: { flex: 1, fontSize: 15, lineHeight: 21, fontWeight: '500', color: '#2C3E50' },
-	noticeSuccess: { backgroundColor: '#FFFFFF', borderColor: '#4CAF50' },
-	noticeError: { backgroundColor: '#FFFFFF', borderColor: '#E74C3C' },
 	noticeCheck: { position: 'relative', top: 0, width: 24, height: 24, borderRadius: 12 },
 
 	// Aligns and Grids
@@ -525,9 +523,7 @@ export const mainStyle = StyleSheet.create({
 		backgroundColor: 'rgba(2, 121, 0, 0.08)',
 	},
 	checkbox: {
-		width: 22,
-		height: 22,
-		marginRight: 12,
+		flexShrink: 0,
 		borderWidth: 1,
 		borderRadius: 4,
 		borderColor: '#7F8C8D',
@@ -537,7 +533,7 @@ export const mainStyle = StyleSheet.create({
 	},
 	checkboxChecked: { borderColor: '#17A2B8', backgroundColor: '#17A2B8' },
 	checkboxError: { borderColor: '#E74C3C', borderWidth: 2 },
-	checkboxCheck: { color: '#FFFFFF', fontWeight: 'bold' },
+	checkboxCheck: { color: '#FFFFFF', fontSize: 13, lineHeight: 15, includeFontPadding: false, fontWeight: 'bold' },
 	checkboxText: {
 		fontSize: 14,
 		color: '#5A6A7A',
