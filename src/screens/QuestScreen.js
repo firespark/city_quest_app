@@ -106,7 +106,7 @@ export const QuestScreen = () => {
                                 {data.available ? (
                                     <StartButton changeScreen={changeScreen} progress={progress} />
                                 ) : (
-                                    <QuestPurchaseInfo />
+                                    <QuestPurchaseInfo citySlug={data.city_slug} />
                                 )}
                             </View>
                             <View style={[mainStyle.card, mainStyle.mt30]}>
@@ -120,7 +120,7 @@ export const QuestScreen = () => {
                     <View style={mainStyle.mt20}>
                         {!data.available ? (
                             <>
-                                <QuestPurchaseInfo />
+                                <QuestPurchaseInfo citySlug={data.city_slug} />
                                 {!data.is_auth && <RegisterButton />}
                             </>
                         ) : (

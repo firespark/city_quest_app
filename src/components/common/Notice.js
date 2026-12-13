@@ -8,7 +8,11 @@ export const Notice = ({ text, success = false, style }) => {
 
     return (
         <View
-            style={[mainStyle.notice, success ? mainStyle.noticeSuccess : mainStyle.noticeError, style]}
+            style={[
+                mainStyle.notice,
+                success ? mainStyle.inputCorrect : mainStyle.inputError,
+                style,
+            ]}
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
         >

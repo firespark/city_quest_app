@@ -1,5 +1,4 @@
 import { Text, TouchableOpacity, View } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 import { gameStyle } from '../../styles/gameStyle'
 import { mainStyle } from '../../styles/mainStyle'
 
@@ -23,11 +22,9 @@ export const QuestLocationSettings = ({ options, onChange }) => (
                 onPress={() => onChange(current => ({ ...current, [key]: !current[key] }))}
             >
                 <View style={gameStyle.formatControl}>
-                    <Ionicons
-                        name={options[key] ? 'checkbox' : 'square-outline'}
-                        size={22}
-                        color={options[key] ? mainStyle.radioOuterActive.borderColor : mainStyle.radioOuter.borderColor}
-                    />
+                    <View style={[mainStyle.checkbox, gameStyle.questLocationCheckbox, options[key] && mainStyle.checkboxChecked]}>
+                        {options[key] && <Text allowFontScaling={false} style={mainStyle.checkboxCheck}>✓</Text>}
+                    </View>
                 </View>
                 <Text style={mainStyle.checkboxText}>{label}</Text>
             </TouchableOpacity>

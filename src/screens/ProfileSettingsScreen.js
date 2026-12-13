@@ -94,7 +94,6 @@ export const ProfileSettingsScreen = () => {
                     :
                     <SettingsTemplate
                         user={user}
-                        setUser={setUser}
                         setTemplate={setTemplate}
                         success={success}
                         setSuccess={setSuccess}

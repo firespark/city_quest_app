@@ -16,7 +16,7 @@ import { PlayTemplate } from './PlayTemplate'
 import { mainStyle } from '../../../styles/mainStyle'
 import { headerStyle } from '../../../styles/headerStyle'
 
-export const GameTemplate = ({ game, setGame, setModal, nextGame, keyboardEnabled = true }) => {
+export const GameTemplate = ({ game, setGame, setModal, nextGame, finishError, finishing, keyboardEnabled = true }) => {
     const insets = useSafeAreaInsets()
     const keyboardScroll = useKeyboardScroll(keyboardEnabled)
     // Older API responses without quest limits keep their existing controls.
@@ -30,6 +30,8 @@ export const GameTemplate = ({ game, setGame, setModal, nextGame, keyboardEnable
             setGame={setGame}
             setModal={setModal}
             nextGame={nextGame}
+            finishError={finishError}
+            finishing={finishing}
         />
     ) : (
         <PlayTemplate

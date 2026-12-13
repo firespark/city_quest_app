@@ -2,35 +2,42 @@ import { StyleSheet } from 'react-native'
 
 export const questsStyle = StyleSheet.create({
     purchaseInfo: {
-        backgroundColor: '#F1F5F9',
-        borderRadius: 16,
-        paddingHorizontal: 14,
-        paddingVertical: 10,
+        backgroundColor: '#F3FAFB',
+        borderColor: '#91C7CF',
+        borderWidth: 1,
+        borderRadius: 24,
+        paddingHorizontal: 16,
+        paddingVertical: 15,
         gap: 4,
     },
     purchaseTitle: {
-        fontSize: 15,
-        fontWeight: '700',
-        color: '#2C3E50',
+        fontSize: 16,
+        lineHeight: 23,
+        color: '#5D6B77',
         textAlign: 'center',
     },
     purchaseAddress: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
+        alignSelf: 'center',
         alignItems: 'center',
         justifyContent: 'center',
-        columnGap: 6,
+        minHeight: 44,
+        maxWidth: '100%',
+        paddingHorizontal: 25,
     },
     purchaseSite: {
-        fontSize: 15,
+        fontSize: 16,
+        lineHeight: 23,
         fontWeight: '700',
-        color: '#12879A',
+        color: '#087686',
         textAlign: 'center',
     },
-    purchaseHelp: {
-        fontSize: 14,
-        color: '#2C3E50',
-        textAlign: 'center',
+    purchaseCopyIcon: {
+        position: 'absolute',
+        top: 0,
+        right: 3,
+        bottom: 0,
+        width: 16,
+        justifyContent: 'center',
     },
 
     // Containers

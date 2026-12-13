@@ -272,6 +272,136 @@ test('back from a signed-in profile skips the authentication and password recove
 })
 
 const { getAnswerValues, splitAnswerInput } = load('src/scripts/answerInput.js')
+
+test('an invalid consent checkbox displays an outline and still toggles', () => {
+    const mainStyle = { checkbox: 'square', checkboxChecked: 'checked', checkboxError: 'error-outline' }
+    const common = {
+        'react/jsx-runtime': runtime,
+        'react-native': { Text: 'Text', View: 'View', TouchableOpacity: 'Button' },
+        '../../styles/mainStyle': { mainStyle },
+    }
+    const { Agreement } = load('src/components/auth/Agreement.js', {
+        ...common, '../../styles/authStyle': { authStyle: { agreementCheckbox: 'agreement-size' } },
+    })
+    let agreed = false
+    const control = Agreement({ agree: agreed, setAgree: value => { agreed = value }, invalid: true })
+    assert.deepEqual(control.props.children[0].props.style, ['square', 'agreement-size', false, 'error-outline'])
+    assert.equal(control.props.children[0].props.children, false)
+    control.props.onPress()
+    assert.equal(agreed, true)
+})
+
+test('long profile values have their own row, and success reuses the matched-answer tint', () => {
+    const common = {
+        'react/jsx-runtime': runtime, 'react-native': { Text: 'Text', View: 'View', TouchableOpacity: 'Button' },
+    }
+    const { ProfileField } = load('src/components/profile/ProfileField.js', {
+        ...common, '../../styles/profileStyle': { profileStyle: {} },
+    })
+    const name = 'Александра ' + 'ОченьДлиннаяФамилия'.repeat(4)
+    const edited = () => {}
+    for (const [label, value, onEdit] of [['Имя', name, edited], ['Email', 'account'.repeat(20) + '@example.test', null]]) {
+        const [header, text] = ProfileField({ label, value, onEdit }).props.children
+        assert.equal(text.props.numberOfLines, undefined)
+        assert.equal(text.props.selectable, true)
+        assert.equal(text.props.children, value)
+        assert.deepEqual(elements(header, node => node.type === 'Button').map(node => node.props.onPress), onEdit ? [onEdit] : [])
+    }
+
+    const inputCorrect = { backgroundColor: 'game tint' }
+    const { Notice } = load('src/components/common/Notice.js', {
+        ...common, '@expo/vector-icons': { Ionicons: 'Icon' },
+        '../../styles/mainStyle': { mainStyle: { inputCorrect } },
+        '../../styles/gameStyle': { gameStyle: {} },
+    })
+    assert.ok(Notice({ text: 'Изменения сохранены', success: true }).props.style.includes(inputCorrect))
+})
+
+test('the purchase prompt and start button use the same positions on the quest screen', () => {
+    let data
+    const screenMocks = {
+        react: { useContext: () => ({}), useEffect() {},
+            useState: initial => [Array.isArray(initial) ? data : initial === true ? false : initial, () => {}] },
+        'react/jsx-runtime': runtime, 'react-native': { View: 'View', ScrollView: 'ScrollView' },
+        '../styles/mainStyle': { mainStyle: {} }, '../styles/headerStyle': { headerStyle: {} },
+        '../styles/questsStyle': { questsStyle: {} }, '../context/mainContext': { MainContext: {} },
+        '../scripts/http': { Http: {} },
+    }
+    for (const resource of ['common/Back', 'common/HeaderTitle', 'common/Menu', 'common/FormattedContent',
+        'quests/QuestTitle', 'quests/QuestImage', 'quests/StartFinish', 'quests/StartButton', 'quests/ResetButton',
+        'quests/RegisterButton', 'quests/QuestPurchaseInfo', 'common/Footer', 'common/Loader', 'common/Error',
+        'quests/ResetModal', 'common/ConnectionError']) {
+        const name = resource.split('/').at(-1)
+        screenMocks['../components/' + resource] = { [name]: name }
+    }
+    const { QuestScreen } = load('src/screens/QuestScreen.js', screenMocks)
+    const actions = () => elements(QuestScreen(), node =>
+        ['FormattedContent', 'QuestPurchaseInfo', 'StartButton'].includes(node.type)
+    ).map(node => node.props.text ?? node.type)
+    data = { content: 'first', content2: 'second', available: false, city_slug: 'tbilisi' }
+    assert.deepEqual(actions(), ['first', 'QuestPurchaseInfo', 'second', 'QuestPurchaseInfo'])
+    assert.deepEqual(
+        elements(QuestScreen(), node => node.type === 'QuestPurchaseInfo').map(node => node.props.citySlug),
+        ['tbilisi', 'tbilisi']
+    )
+    data = { content: 'first', available: false }
+    assert.deepEqual(actions(), ['first', 'QuestPurchaseInfo'])
+    data = { content: 'first', content2: 'second', available: true }
+    assert.deepEqual(actions(), ['first', 'StartButton', 'second', 'StartButton'])
+})
+
+test('copying the city catalog address keeps the text in place and updates the icon', async () => {
+    const copied = []
+    const announcements = []
+    let feedback
+    let resetFeedback
+    let clipboardAvailable = true
+    const { questsStyle } = load('src/styles/questsStyle.js', {
+        'react-native': { StyleSheet: { create: styles => styles } },
+    })
+    const { QuestPurchaseInfo } = load('src/components/quests/QuestPurchaseInfo.js', {
+        react: { useEffect: run => run(), useState: initial => [feedback ?? initial, value => { feedback = value }] },
+        'react/jsx-runtime': runtime,
+        'react-native': { View: 'View', Text: 'Text', Pressable: 'Pressable',
+            AccessibilityInfo: { announceForAccessibility: message => announcements.push(message) } },
+        '@expo/vector-icons': { Ionicons: 'Ionicons' },
+        'expo-clipboard': { setStringAsync: async value => { copied.push(value); return clipboardAvailable } },
+        '../../styles/questsStyle': { questsStyle },
+    }, {
+        process: { env: { EXPO_PUBLIC_SITE_URL: 'https://gagara.app/' } },
+        setTimeout: (callback, delay) => { assert.equal(delay, 2000); resetFeedback = callback },
+        clearTimeout: () => {},
+    })
+    const city = { citySlug: 'tbilisi' }
+    const tree = QuestPurchaseInfo(city)
+    const button = elements(tree, node => node.type === 'Pressable')[0]
+    const text = rendered => elements(rendered, node => node.type === 'Text').map(node => node.props.children)
+    const icon = rendered => elements(rendered, node => node.type === 'Ionicons')[0].props.name
+    assert.deepEqual(text(tree), ['Квест доступен на сайте', 'GAGARA.APP/tbilisi'])
+    assert.equal(icon(tree), 'copy-outline')
+
+    await button.props.onPress()
+    const success = QuestPurchaseInfo(city)
+    assert.deepEqual(copied, ['https://gagara.app/tbilisi'])
+    assert.deepEqual(text(success), text(tree))
+    assert.equal(icon(success), 'checkmark')
+    assert.deepEqual(announcements, ['Адрес скопирован'])
+    resetFeedback()
+    assert.equal(icon(QuestPurchaseInfo(city)), 'copy-outline')
+
+    clipboardAvailable = false
+    await button.props.onPress()
+    const failure = QuestPurchaseInfo(city)
+    assert.deepEqual(text(failure), text(tree))
+    assert.equal(icon(failure), 'alert-circle-outline')
+    assert.equal(announcements.at(-1), 'Не удалось скопировать адрес')
+
+    const fallback = QuestPurchaseInfo({})
+    assert.deepEqual(text(fallback), ['Квест доступен на сайте', 'GAGARA.APP'])
+    clipboardAvailable = true
+    await elements(fallback, node => node.type === 'Pressable')[0].props.onPress()
+    assert.equal(copied.at(-1), 'https://gagara.app')
+})
 test('spaces and pasted phrases advance and distribute words without joining them', () => {
     assert.deepEqual(splitAnswerInput('кот ', 0, 2, {}), { answers: { 0: 'кот' }, focusIndex: 1 })
     assert.deepEqual(splitAnswerInput('кот дом', 0, 3, {}), { answers: { 0: 'кот', 1: 'дом' }, focusIndex: 1 })
